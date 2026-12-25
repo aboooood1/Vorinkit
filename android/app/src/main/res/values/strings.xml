@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">Quick actions: search tools, scan QR, remove EXIF, compress image</string>
+    <string name="shortcut_search_short">Search tools</string>
+    <string name="shortcut_search_long">Search Vorinkit tools</string>
+    <string name="shortcut_scan_qr_short">Scan QR</string>
+    <string name="shortcut_scan_qr_long">Scan a QR code</string>
+    <string name="shortcut_remove_exif_short">Remove EXIF</string>
+    <string name="shortcut_remove_exif_long">Remove EXIF data from an image</string>
+    <string name="shortcut_compress_image_short">Compress image</string>
+    <string name="shortcut_compress_image_long">Compress an image</string>
+</resources>

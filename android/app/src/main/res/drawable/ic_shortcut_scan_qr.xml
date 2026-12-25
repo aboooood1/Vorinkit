@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#16161C"
+        android:pathData="M7,2h10a5,5 0 0,1 5,5v10a5,5 0 0,1 -5,5H7a5,5 0 0,1 -5,-5V7a5,5 0 0,1 5,-5z" />
+    <!-- QR finder squares (even-odd holes) plus data dots -->
+    <path
+        android:fillColor="#E8B84B"
+        android:fillType="evenOdd"
+        android:pathData="M5,5h6v6H5z M6.5,6.5v3h3v-3z M13,5h6v6h-6z M14.5,6.5v3h3v-3z M5,13h6v6H5z M6.5,14.5v3h3v-3z" />
+    <path
+        android:fillColor="#E8B84B"
+        android:pathData="M7.25,7.25h1.5v1.5h-1.5z M15.25,7.25h1.5v1.5h-1.5z M7.25,15.25h1.5v1.5h-1.5z M13,13h2.5v2.5H13z M16.5,16.5H19V19h-2.5z M16.5,13H19v1.5h-2.5z M13,16.5h1.5V19H13z" />
+</vector>
