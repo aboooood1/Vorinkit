@@ -404,14 +404,14 @@ class AboutScreen extends StatelessWidget {
               const SizedBox(height: 16),
               Text(
                 kAdsEnabled
-                    ? '395 of the 433 tools work fully on your phone — PDF, '
+                    ? '431 of the 433 tools work fully on your phone — PDF, '
                           'image, video, audio, text, developer, converter, '
                           'QR, security, scanning and more. Your files are '
                           'never uploaded. Internet is used by small banner '
                           'ads and by extra-pack downloads from GitHub when '
                           'you tap Download, and speech tools may use your '
                           'phone maker\'s speech service.'
-                    : '395 of the 433 tools work fully on your phone — PDF, '
+                    : '431 of the 433 tools work fully on your phone — PDF, '
                           'image, video, audio, text, developer, converter, '
                           'QR, security, scanning and more. Your files are '
                           'never uploaded. This version has no ads; internet '
@@ -426,9 +426,10 @@ class AboutScreen extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               Text(
-                'Honestly: 395 of the 433 tools work fully in this build. '
-                'The other 38 (mostly video conversion and a few audio and '
-                'AI tools) need an extra pack that is not included yet, and '
+                'Honestly: 431 of the 433 tools work fully in this build, '
+                'including video/audio converting with your phone\'s own '
+                'codecs and the LAME MP3 encoder (LGPL, see licences). '
+                'The other 2 AI tools need a future model pack, and '
                 'the app tells you plainly when you open one — no fake '
                 'results, ever.',
                 style: TextStyle(

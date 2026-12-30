@@ -10,26 +10,60 @@ import '../core/registry_data.dart';
 import '../core/store.dart';
 import '../core/types.dart' show fmtBytes;
 import '../engines/engines_files.dart' show filePackTools;
-import '../engines/engines_media.dart' show mediaPackTools;
 import 'theme.dart';
 
 /// The future packs, derived from the engines' own pack sets so this
 /// screen can never drift from what the tools actually require.
-/// `voice_recorder` sits in mediaPackTools but has a live recorder UI,
-/// so it is not a Media-pack tool (36, not 37).
+/// Media tools are built in since 1.3.0 (Android codecs + LAME MP3);
+/// the explicit list drives the "Included" card only.
 const Set<String> kAiPackIds = {
   'remove_image_background_ai_pack',
   'upscale_image_ai_pack',
 };
 const Set<String> kArchivePackIds = {'extract_7z'};
-final Set<String> kMediaPackIds = mediaPackTools.difference({'voice_recorder'});
+const Set<String> kMediaPackIds = {
+  'mp3_to_wav',
+  'wav_to_mp3',
+  'm4a_to_mp3',
+  'flac_to_mp3',
+  'ogg_to_mp3',
+  'mp3_to_ogg',
+  'mp3_to_aac',
+  'mp3_to_opus',
+  'mov_to_mp4',
+  'mkv_to_mp4',
+  'webm_to_mp4',
+  'avi_to_mp4',
+  'mp4_to_webm',
+  'mp4_to_gif',
+  'gif_to_mp4',
+  'compress_video',
+  'trim_video',
+  'crop_video',
+  'resize_video',
+  'rotate_video',
+  'flip_video',
+  'change_video_speed',
+  'reverse_video',
+  'extract_audio_as_mp3',
+  'extract_audio_as_wav',
+  'extract_video_frames',
+  'video_thumbnail_maker',
+  'replace_video_audio',
+  'merge_videos',
+  'video_watermark',
+  'burn_subtitles_into_video',
+  'change_video_fps',
+  'loop_video',
+  'boomerang_video',
+  'blur_video_region',
+  'convert_video_to_hevc',
+};
 
 /// 7z is built into the app (pure-Dart LZMA), so extract_7z is NOT a
 /// pack tool anymore; kArchivePackIds only drives the "Included" card.
 bool isPackToolId(String id) =>
-    kAiPackIds.contains(id) ||
-    kMediaPackIds.contains(id) ||
-    filePackTools.contains(id);
+    kAiPackIds.contains(id) || filePackTools.contains(id);
 
 class _PackDef {
   final String id;
@@ -65,6 +99,7 @@ final List<_PackDef> _knownPacks = [
     (s) => s.mediaPackName,
     (s) => s.mediaPackBlurb,
     kMediaPackIds,
+    includedInApp: true,
   ),
   _PackDef(
     'archive',

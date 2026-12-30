@@ -1,7 +1,8 @@
 // Vorinkit media engines: Video (32), Audio (28), QR & barcode (16),
-// Security & privacy (24). Pure-Dart where honestly possible; anything that
-// needs a real codec engine throws a plain-language Media-pack error and is
-// listed in [mediaPackTools]. No fake success anywhere.
+// Security & privacy (24). Pure-Dart where honestly possible; the 36
+// codec tools run on the native media engine via [MediaChannel]
+// (Android MediaCodec pipeline). No fake success anywhere: codec or
+// device limits surface as plain-language [ToolError]s.
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
@@ -17,40 +18,48 @@ import 'package:pointycastle/export.dart' as pc;
 import 'package:qr/qr.dart';
 
 import '../core/types.dart';
+import 'media_channel.dart';
 
-/// Tools that need the downloadable Media pack (FFmpeg-class codec engine)
-/// or a live camera/recorder surface. Their handlers throw an honest
-/// [ToolError]; the UI should badge them instead of pretending they run.
-const Set<String> mediaPackTools = {
-  // Video: every transcode / pixel operation (28 of 32).
-  'mov_to_mp4', 'mkv_to_mp4', 'webm_to_mp4', 'avi_to_mp4', 'mp4_to_webm',
-  'mp4_to_gif', 'gif_to_mp4', 'compress_video', 'trim_video', 'crop_video',
-  'resize_video', 'rotate_video', 'flip_video', 'change_video_speed',
-  'reverse_video', 'extract_audio_as_mp3', 'extract_audio_as_wav',
-  'extract_video_frames', 'video_thumbnail_maker', 'replace_video_audio',
-  'merge_videos', 'video_watermark', 'burn_subtitles_into_video',
-  'change_video_fps', 'loop_video', 'boomerang_video', 'blur_video_region',
-  'convert_video_to_hevc',
-  // Audio: compressed-format decode/encode (8 of 28).
-  'mp3_to_wav', 'wav_to_mp3', 'm4a_to_mp3', 'flac_to_mp3', 'ogg_to_mp3',
-  'mp3_to_ogg', 'mp3_to_aac', 'mp3_to_opus',
-  // Live surfaces handled by dedicated UI, not a file engine.
-  'voice_recorder',
-};
+/// Tools that still cannot run as a plain file engine in the base app
+/// and must be badged instead of pretending they run. The 36 former
+/// Media-pack codec tools now run on the built-in native media engine
+/// ([MediaChannel]); only the live recorder surface remains, handled
+/// by dedicated UI.
+const Set<String> mediaPackTools = {'voice_recorder'};
 
 /// Extra input fields per tool id, as 'key:Label'. The generic text box,
 /// file picker, slider and choice control are provided by the UI shell.
 const Map<String, List<String>> mediaFields = {
   // Video
-  'trim_video': ['start:Start (seconds)', 'end:End (seconds)'],
-  'crop_video': ['width:Width', 'height:Height'],
-  'resize_video': ['width:Width', 'height:Height'],
+  'trim_video': ['start:Start (seconds)', 'end:End (seconds, blank = end)'],
+  'crop_video': [
+    'width:Crop width (pixels)',
+    'height:Crop height (pixels)',
+    'x:Crop left % (blank = center)',
+    'y:Crop top % (blank = center)',
+  ],
+  'resize_video': [
+    'width:Width (pixels, blank = keep ratio)',
+    'height:Height (pixels, blank = keep ratio)',
+  ],
+  'rotate_video': ['degrees:Rotate (90/180/270)'],
+  'flip_video': ['direction:Flip (horizontal/vertical)'],
   'change_video_speed': ['speed:Speed (e.g. 1.5)'],
+  'mp4_to_gif': ['fps:GIF frames per second (blank = 10)'],
   'extract_video_frames': ['every:One frame every (seconds)'],
   'video_thumbnail_maker': ['at:At (seconds)'],
   'video_watermark': ['watermark:Watermark text'],
+  'burn_subtitles_into_video': [
+    'srt:Paste SRT subtitles (or pick video + .srt file)',
+  ],
   'change_video_fps': ['fps:Frames per second'],
-  'loop_video': ['times:Repeat count'],
+  'loop_video': ['times:Repeat count (total plays)'],
+  'blur_video_region': [
+    'x:X % (from left)',
+    'y:Y % (from top)',
+    'w:Width %',
+    'h:Height %',
+  ],
   // Audio
   'trim_audio': ['start:Start (seconds)', 'end:End (seconds)'],
   'split_audio': ['every:Split every (seconds)'],
@@ -73,6 +82,11 @@ const Map<String, List<String>> mediaFields = {
   'ringtone_maker': ['start:Start (seconds)'],
   'audio_sample_rate_converter': ['rate:New sample rate (Hz, e.g. 44100)'],
   'mono_stereo_converter': ['mode:mono or stereo'],
+  'wav_to_mp3': ['bitrate:MP3 bitrate kbps (blank = 192)'],
+  'm4a_to_mp3': ['bitrate:MP3 bitrate kbps (blank = 192)'],
+  'flac_to_mp3': ['bitrate:MP3 bitrate kbps (blank = 192)'],
+  'ogg_to_mp3': ['bitrate:MP3 bitrate kbps (blank = 192)'],
+  'extract_audio_as_mp3': ['bitrate:MP3 bitrate kbps (blank = 192)'],
   // QR & barcode
   'wifi_qr_code_generator': [
     'ssid:WiFi name (SSID)',
@@ -214,13 +228,1015 @@ String _hex(List<int> b) =>
     b.map((e) => e.toRadixString(16).padLeft(2, '0')).join();
 
 ToolError _pack(String what) => ToolError(
-  'This needs the Media pack. $what needs a real video/audio codec '
-  'engine, which is not in the base app yet. Download the Media pack '
-  'when it is offered, then try again — nothing was changed.',
+  '$what is not supported for this file on this phone. '
+  'Nothing was changed.',
 );
 
-ToolHandler _packHandler(String what) =>
-    (input, onProgress) async => throw _pack(what);
+// ------------------------------------------------- native media engine
+// The 36 codec tools, wired to [MediaChannel]. Field values are parsed
+// strictly: garbage or out-of-range input is an honest [ToolError],
+// never a silent clamp. Input extensions are not hard-blocked — the
+// native extractor decides what it can actually decode.
+
+const int _maxMediaBytes = 500 * 1024 * 1024; // native engine cap
+
+Future<File> _mediaFile(ToolInput i, [int index = 0]) async {
+  if (i.files.length <= index) throw const ToolError('Pick a file first.');
+  final f = i.files[index];
+  if (!await f.exists()) {
+    throw ToolError('That file (${baseName(f.path)}) is no longer there.');
+  }
+  final len = await f.length();
+  if (len == 0) throw const ToolError('That file is empty.');
+  if (len > _maxMediaBytes) {
+    throw ToolError(
+      'That file is ${fmtBytes(len)}. The media engine accepts files '
+      'up to ${fmtBytes(_maxMediaBytes)}.',
+    );
+  }
+  return f;
+}
+
+String _extOf(File f) {
+  final b = baseName(f.path);
+  final dot = b.lastIndexOf('.');
+  return dot > 0 ? b.substring(dot + 1).toLowerCase() : '';
+}
+
+String _stem(File f) {
+  final s = stemOf(f.path).trim();
+  return s.isEmpty ? 'output' : s;
+}
+
+/// Strict numeric field: blank -> [fallback] (or error when null),
+/// garbage / NaN / out of [min]..[max] -> honest error naming [label].
+double _numOpt(
+  ToolInput i,
+  String key,
+  String label, {
+  double? fallback,
+  double? min,
+  double? max,
+}) {
+  final raw = i.field(key);
+  if (raw.isEmpty) {
+    if (fallback != null) return fallback;
+    throw ToolError('Fill in $label first.');
+  }
+  final v = double.tryParse(raw);
+  if (v == null || !v.isFinite) {
+    throw ToolError('$label must be a plain number (like 1.5), not "$raw".');
+  }
+  if ((min != null && v < min) || (max != null && v > max)) {
+    throw ToolError(
+      '$label must be between ${min ?? '−∞'} and ${max ?? '∞'}; '
+      '"$raw" is outside that.',
+    );
+  }
+  return v;
+}
+
+int _intOpt(
+  ToolInput i,
+  String key,
+  String label, {
+  int? fallback,
+  int? min,
+  int? max,
+}) {
+  final v = _numOpt(
+    i,
+    key,
+    label,
+    fallback: fallback?.toDouble(),
+    min: min?.toDouble(),
+    max: max?.toDouble(),
+  );
+  if (v != v.roundToDouble()) {
+    throw ToolError('$label must be a whole number, not "${i.field(key)}".');
+  }
+  return v.toInt();
+}
+
+void Function(double) _scaleProgress(
+  void Function(double) p,
+  double lo,
+  double hi,
+) =>
+    (v) => p(lo + (hi - lo) * (v.isFinite ? v.clamp(0.0, 1.0) : 0));
+
+String _fmtDur(int ms) {
+  if (ms <= 0) return '';
+  final s = ms / 1000;
+  if (s < 60) return '${s.toStringAsFixed(1)} s';
+  final m = s ~/ 60;
+  return '$m min ${(s - m * 60).round()} s';
+}
+
+String? _joinNotes(String? a, String? b) {
+  final parts = [
+    if (a != null && a.trim().isNotEmpty) a.trim(),
+    if (b != null && b.trim().isNotEmpty) b.trim(),
+  ];
+  return parts.isEmpty ? null : parts.join(' ');
+}
+
+Future<T> _withTempDir<T>(Future<T> Function(Directory dir) body) async {
+  final dir = await Directory.systemTemp.createTemp('vorinkit_media');
+  try {
+    return await body(dir);
+  } finally {
+    try {
+      await dir.delete(recursive: true);
+    } catch (_) {}
+  }
+}
+
+/// Shared transcode path: reserve a uniquified output in outDir, run
+/// the native job forwarding progress, verify a non-empty result.
+Future<ToolResult> _transcodeResult(
+  ToolInput i,
+  void Function(double) p, {
+  required File input,
+  String? suffix,
+  required String ext,
+  Map<String, Object?> options = const {},
+  List<File>? mergeInputs,
+  String? note,
+}) async {
+  final name = suffix == null
+      ? '${_stem(input)}.$ext'
+      : '${_stem(input)}-$suffix.$ext';
+  final output = await MediaChannel.uniqueOutput(i.outDir, name);
+  final res = await MediaChannel.transcode(
+    input: mergeInputs == null ? input.path : null,
+    mergeInputs: mergeInputs?.map((f) => f.path).toList(),
+    output: output,
+    options: options,
+    onProgress: p,
+  );
+  final len = await output.length();
+  if (len == 0) {
+    try {
+      await output.delete();
+    } catch (_) {}
+    throw const ToolError(
+      'The media engine produced an empty file, so nothing was saved. '
+      'That file may use a codec this phone cannot handle.',
+    );
+  }
+  p(1);
+  final labelParts = [
+    if (res.width > 0 && res.height > 0) '${res.width}×${res.height}',
+    if (_fmtDur(res.durationMs).isNotEmpty) _fmtDur(res.durationMs),
+  ];
+  return ToolResult(
+    file: output,
+    bigNumber: fmtBytes(len),
+    bigLabel: labelParts.isEmpty ? null : labelParts.join(' · '),
+    note: _joinNotes(note, res.note),
+  );
+}
+
+ToolHandler _simpleTranscode(
+  String? suffix,
+  String ext, [
+  Map<String, Object?> options = const {},
+  String? note,
+]) => (i, p) async {
+  final f = await _mediaFile(i);
+  return _transcodeResult(
+    i,
+    p,
+    input: f,
+    suffix: suffix,
+    ext: ext,
+    options: options,
+    note: note,
+  );
+};
+
+/// decodeAudio -> WAV result (mp3_to_wav, extract_audio_as_wav).
+Future<ToolResult> _decodeToWav(
+  ToolInput i,
+  void Function(double) p, {
+  String? suffix,
+  String? note,
+}) async {
+  final f = await _mediaFile(i);
+  final name = suffix == null ? '${_stem(f)}.wav' : '${_stem(f)}-$suffix.wav';
+  final output = await MediaChannel.uniqueOutput(i.outDir, name);
+  final res = await MediaChannel.decodeAudio(
+    input: f.path,
+    output: output,
+    onProgress: p,
+  );
+  final len = await output.length();
+  if (len == 0) {
+    try {
+      await output.delete();
+    } catch (_) {}
+    throw const ToolError(
+      'No audio could be decoded from that file, so nothing was saved.',
+    );
+  }
+  p(1);
+  final labelParts = [
+    if (res.sampleRate > 0) '${res.sampleRate} Hz',
+    if (res.channels > 0) res.channels == 1 ? 'mono' : 'stereo',
+    if (_fmtDur(res.durationMs).isNotEmpty) _fmtDur(res.durationMs),
+  ];
+  return ToolResult(
+    file: output,
+    bigNumber: fmtBytes(len),
+    bigLabel: labelParts.isEmpty ? null : labelParts.join(' · '),
+    note: note,
+  );
+}
+
+int _mp3Bitrate(ToolInput i) => _intOpt(
+  i,
+  'bitrate',
+  'MP3 bitrate (kbps)',
+  fallback: 192,
+  min: 64,
+  max: 320,
+);
+
+/// WAV header sanity for wav_to_mp3: RIFF/WAVE with a 16-bit PCM fmt
+/// chunk, which is what the MP3 encoder accepts.
+Future<void> _validateWav16(File f) async {
+  final head = await f
+      .openRead(0, 4096)
+      .fold<List<int>>(<int>[], (a, b) => a..addAll(b));
+  String tag(int at) => head.length >= at + 4
+      ? String.fromCharCodes(head.sublist(at, at + 4))
+      : '';
+  if (head.length < 44 || tag(0) != 'RIFF' || tag(8) != 'WAVE') {
+    throw const ToolError(
+      'That does not look like a WAV file. Pick a .wav file, or use '
+      'one of the other audio converters for compressed formats.',
+    );
+  }
+  var at = 12;
+  while (at + 8 <= head.length) {
+    final size = ByteData.sublistView(
+      Uint8List.fromList(head),
+      at + 4,
+      at + 8,
+    ).getUint32(0, Endian.little);
+    if (tag(at) == 'fmt ' && at + 8 + 16 <= head.length) {
+      final fmt = ByteData.sublistView(
+        Uint8List.fromList(head),
+        at + 8,
+        at + 8 + 16,
+      );
+      final format = fmt.getUint16(0, Endian.little);
+      final bits = fmt.getUint16(14, Endian.little);
+      if (format != 1 || bits != 16) {
+        throw ToolError(
+          'That WAV is $bits-bit${format == 1 ? '' : ' (format $format)'}; '
+          'the MP3 encoder needs 16-bit PCM WAV. Convert it first with '
+          'a WAV tool, then try again.',
+        );
+      }
+      return;
+    }
+    if (size > 1 << 30) break;
+    at += 8 + size + (size.isOdd ? 1 : 0);
+  }
+  throw const ToolError(
+    'That WAV file has no readable format header, so it cannot be '
+    'encoded to MP3 here.',
+  );
+}
+
+/// *_to_mp3 / extract_audio_as_mp3: decode to a temp WAV (unless the
+/// input already is one), then LAME-encode.
+Future<ToolResult> _toMp3(
+  ToolInput i,
+  void Function(double) p, {
+  String? suffix,
+  bool directWav = false,
+}) async {
+  final f = await _mediaFile(i);
+  final kbps = _mp3Bitrate(i);
+  final name = suffix == null ? '${_stem(f)}.mp3' : '${_stem(f)}-$suffix.mp3';
+  final output = await MediaChannel.uniqueOutput(i.outDir, name);
+  try {
+    if (directWav) {
+      await _validateWav16(f);
+      await MediaChannel.encodeMp3(
+        input: f.path,
+        output: output,
+        bitrateKbps: kbps,
+        onProgress: p,
+      );
+    } else {
+      await _withTempDir((tmp) async {
+        final wav = File('${tmp.path}${Platform.pathSeparator}decoded.wav');
+        await wav.create();
+        await MediaChannel.decodeAudio(
+          input: f.path,
+          output: wav,
+          onProgress: _scaleProgress(p, 0, 0.5),
+        );
+        if (await wav.length() == 0) {
+          throw const ToolError(
+            'No audio could be decoded from that file, so nothing '
+            'was saved.',
+          );
+        }
+        await MediaChannel.encodeMp3(
+          input: wav.path,
+          output: output,
+          bitrateKbps: kbps,
+          onProgress: _scaleProgress(p, 0.5, 1),
+        );
+      });
+    }
+  } catch (_) {
+    try {
+      if (await output.exists() && await output.length() == 0) {
+        await output.delete();
+      }
+    } catch (_) {}
+    rethrow;
+  }
+  final len = await output.length();
+  if (len == 0) {
+    try {
+      await output.delete();
+    } catch (_) {}
+    throw const ToolError(
+      'The MP3 encoder produced an empty file, so nothing was saved.',
+    );
+  }
+  p(1);
+  return ToolResult(
+    file: output,
+    bigNumber: fmtBytes(len),
+    bigLabel: 'MP3 · $kbps kbps',
+  );
+}
+
+// ---- video tools with real field parsing / orchestration ----
+
+Future<ToolResult> _trimVideo(ToolInput i, void Function(double) p) async {
+  final f = await _mediaFile(i);
+  final start = _numOpt(i, 'start', 'Start (seconds)', fallback: 0, min: 0);
+  final endRaw = i.field('end');
+  final end = endRaw.isEmpty
+      ? null
+      : _numOpt(i, 'end', 'End (seconds)', min: 0);
+  if (end != null && end <= start) {
+    throw const ToolError('End must be after start.');
+  }
+  if (start == 0 && end == null) {
+    throw const ToolError(
+      'Set a start or an end time first — trimming nothing would '
+      'just copy the whole video.',
+    );
+  }
+  return _transcodeResult(
+    i,
+    p,
+    input: f,
+    suffix: 'trimmed',
+    ext: 'mp4',
+    options: {
+      'trimStartMs': (start * 1000).round(),
+      'trimEndMs': end == null ? 0 : (end * 1000).round(),
+    },
+  );
+}
+
+Future<ToolResult> _cropVideo(ToolInput i, void Function(double) p) async {
+  final f = await _mediaFile(i);
+  final w = _intOpt(i, 'width', 'Crop width (pixels)', min: 16, max: 3840);
+  final h = _intOpt(i, 'height', 'Crop height (pixels)', min: 16, max: 2160);
+  final xPct = i.field('x').isEmpty
+      ? null
+      : _numOpt(i, 'x', 'Crop left %', min: 0, max: 100);
+  final yPct = i.field('y').isEmpty
+      ? null
+      : _numOpt(i, 'y', 'Crop top %', min: 0, max: 100);
+  final probe = await MediaChannel.probe(f.path);
+  if (probe.width <= 0 || probe.height <= 0) {
+    throw const ToolError(
+      'Could not read that video\'s size, so a pixel crop cannot be '
+      'worked out. The file may use a codec this phone cannot decode.',
+    );
+  }
+  if (w > probe.width || h > probe.height) {
+    throw ToolError(
+      'That video is ${probe.width}×${probe.height}, so a $w×$h crop '
+      'does not fit inside it.',
+    );
+  }
+  final cropW = w / probe.width;
+  final cropH = h / probe.height;
+  final left = xPct == null ? (1 - cropW) / 2 : xPct / 100;
+  final top = yPct == null ? (1 - cropH) / 2 : yPct / 100;
+  if (left + cropW > 1.0001 || top + cropH > 1.0001) {
+    throw const ToolError(
+      'That crop would run past the edge of the video. Move it left/'
+      'up or make it smaller.',
+    );
+  }
+  return _transcodeResult(
+    i,
+    p,
+    input: f,
+    suffix: 'cropped',
+    ext: 'mp4',
+    options: {
+      'cropLeft': left,
+      'cropTop': top,
+      'cropWidth': cropW,
+      'cropHeight': cropH,
+    },
+    note: xPct == null && yPct == null
+        ? 'Cropped from the center of the frame.'
+        : null,
+  );
+}
+
+int _even(int v) => max(2, (v / 2).round() * 2);
+
+Future<ToolResult> _resizeVideo(ToolInput i, void Function(double) p) async {
+  final f = await _mediaFile(i);
+  final w = i.field('width').isEmpty
+      ? null
+      : _intOpt(i, 'width', 'Width (pixels)', min: 16, max: 3840);
+  final h = i.field('height').isEmpty
+      ? null
+      : _intOpt(i, 'height', 'Height (pixels)', min: 16, max: 2160);
+  if (w == null && h == null) {
+    throw const ToolError('Fill in a width, a height, or both first.');
+  }
+  var width = w ?? 0;
+  var height = h ?? 0;
+  if (w == null || h == null) {
+    // One side given: keep the aspect ratio from the source size.
+    final probe = await MediaChannel.probe(f.path);
+    if (probe.width <= 0 || probe.height <= 0) {
+      throw const ToolError(
+        'Could not read that video\'s size to keep its shape. Fill '
+        'in both width and height instead.',
+      );
+    }
+    if (w != null) height = _even((w * probe.height / probe.width).round());
+    if (h != null) width = _even((h * probe.width / probe.height).round());
+  }
+  return _transcodeResult(
+    i,
+    p,
+    input: f,
+    suffix: 'resized',
+    ext: 'mp4',
+    options: {'width': _even(width), 'height': _even(height)},
+  );
+}
+
+Future<ToolResult> _rotateVideo(ToolInput i, void Function(double) p) async {
+  final f = await _mediaFile(i);
+  final deg = _intOpt(i, 'degrees', 'Rotate (degrees)', fallback: 90);
+  final norm = ((deg % 360) + 360) % 360;
+  if (norm != 90 && norm != 180 && norm != 270) {
+    throw const ToolError(
+      'Rotate must be 90, 180 or 270 degrees (quarter turns).',
+    );
+  }
+  return _transcodeResult(
+    i,
+    p,
+    input: f,
+    suffix: 'rotated$norm',
+    ext: 'mp4',
+    options: {'rotationDeg': norm},
+  );
+}
+
+Future<ToolResult> _flipVideo(ToolInput i, void Function(double) p) async {
+  final f = await _mediaFile(i);
+  final dir = i.field('direction').toLowerCase();
+  final horizontal =
+      dir.isEmpty || dir == 'horizontal' || dir == 'h' || dir == 'mirror';
+  final vertical = dir == 'vertical' || dir == 'v';
+  if (!horizontal && !vertical) {
+    throw const ToolError(
+      'Flip direction must be "horizontal" (mirror) or "vertical".',
+    );
+  }
+  return _transcodeResult(
+    i,
+    p,
+    input: f,
+    suffix: vertical ? 'flipped-vertical' : 'flipped',
+    ext: 'mp4',
+    options: {'flipH': horizontal, 'flipV': vertical},
+  );
+}
+
+Future<ToolResult> _speedVideo(ToolInput i, void Function(double) p) async {
+  final f = await _mediaFile(i);
+  final speed = _numOpt(i, 'speed', 'Speed', min: 0.25, max: 4);
+  if (speed == 1) {
+    throw const ToolError(
+      'Speed 1 is the original speed — pick something else, like '
+      '0.5 for slow motion or 2 for double speed.',
+    );
+  }
+  return _transcodeResult(
+    i,
+    p,
+    input: f,
+    suffix: 'speed${speed.toString().replaceAll('.', '_')}x',
+    ext: 'mp4',
+    options: {'speed': speed},
+    note:
+        'Audio is resampled to the new speed, so voices will sound '
+        '${speed > 1 ? 'higher' : 'lower'} than the original.',
+  );
+}
+
+Future<ToolResult> _fpsVideo(ToolInput i, void Function(double) p) async {
+  final f = await _mediaFile(i);
+  final fps = _intOpt(i, 'fps', 'Frames per second', min: 1, max: 120);
+  return _transcodeResult(
+    i,
+    p,
+    input: f,
+    suffix: '${fps}fps',
+    ext: 'mp4',
+    options: {'fps': fps},
+    note:
+        'Frames are dropped or repeated to reach $fps fps; raising '
+        'fps does not invent new motion.',
+  );
+}
+
+Future<ToolResult> _loopVideo(ToolInput i, void Function(double) p) async {
+  final f = await _mediaFile(i);
+  final times = _intOpt(
+    i,
+    'times',
+    'Repeat count',
+    fallback: 2,
+    min: 2,
+    max: 50,
+  );
+  return _transcodeResult(
+    i,
+    p,
+    input: f,
+    suffix: 'loop$times',
+    ext: 'mp4',
+    options: {'loopCount': times},
+    note: 'The video plays $times times in total, back to back.',
+  );
+}
+
+Future<ToolResult> _compressVideo(ToolInput i, void Function(double) p) async {
+  final f = await _mediaFile(i);
+  // Quality slider: Small 0.2 / Balanced 0.5 / Best 0.9 -> that
+  // fraction of the source bitrate.
+  final slider = _slider01(i);
+  final scale = slider <= 0.35
+      ? 0.2
+      : slider <= 0.7
+      ? 0.5
+      : 0.9;
+  final label = scale == 0.2
+      ? 'Small'
+      : scale == 0.5
+      ? 'Balanced'
+      : 'Best';
+  final options = <String, Object?>{};
+  String note;
+  MediaProbe? probe;
+  try {
+    probe = await MediaChannel.probe(f.path);
+  } on ToolError {
+    probe = null; // fall through to a fixed target below
+  }
+  if (probe != null && probe.bitrate > 0) {
+    final target = max(100000, (probe.bitrate * scale).round());
+    options['videoBitrate'] = target;
+    options['audioBitrate'] = scale == 0.2
+        ? 64000
+        : scale == 0.5
+        ? 96000
+        : 128000;
+    note =
+        '$label: re-encoded at about ${(scale * 100).round()}% of '
+        'the original bitrate (${(target / 1000000).toStringAsFixed(1)} '
+        'Mbps video).';
+  } else if (probe != null && probe.width > 0 && probe.height > 0) {
+    // No bitrate reported: shrink the frame instead.
+    final factor = sqrt(scale);
+    options['width'] = _even((probe.width * factor).round());
+    options['height'] = _even((probe.height * factor).round());
+    note =
+        '$label: the original bitrate was not reported, so the '
+        'frame was shrunk to ${options['width']}×${options['height']} '
+        'instead.';
+  } else {
+    final target = scale == 0.2
+        ? 800000
+        : scale == 0.5
+        ? 2000000
+        : 5000000;
+    options['videoBitrate'] = target;
+    note =
+        '$label: re-encoded at ${(target / 1000000).toStringAsFixed(1)} '
+        'Mbps (the original size could not be read first).';
+  }
+  return _transcodeResult(
+    i,
+    p,
+    input: f,
+    suffix: 'compressed',
+    ext: 'mp4',
+    options: options,
+    note: note,
+  );
+}
+
+Future<ToolResult> _mp4ToGif(ToolInput i, void Function(double) p) async {
+  final f = await _mediaFile(i);
+  final fps = _intOpt(
+    i,
+    'fps',
+    'GIF frames per second',
+    fallback: 10,
+    min: 1,
+    max: 30,
+  );
+  const maxFrames = 300;
+  const maxWidth = 640;
+  return _withTempDir((tmp) async {
+    final framesDir = Directory('${tmp.path}${Platform.pathSeparator}frames');
+    final frames = await MediaChannel.extractFrames(
+      input: f.path,
+      outputDir: framesDir,
+      everyMs: max(1, (1000 / fps).round()),
+      maxFrames: maxFrames,
+      prefix: 'frame',
+      onProgress: _scaleProgress(p, 0, 0.6),
+    );
+    if (frames.isEmpty) {
+      throw const ToolError(
+        'No frames could be decoded from that video, so no GIF was '
+        'made.',
+      );
+    }
+    final sorted = [...frames]..sort((a, b) => a.path.compareTo(b.path));
+    final encoder = img.GifEncoder(delay: max(2, (100 / fps).round()));
+    int? gifW;
+    int? gifH;
+    var used = 0;
+    for (var n = 0; n < sorted.length; n++) {
+      final bytes = await sorted[n].readAsBytes();
+      var frame = img.decodeImage(bytes);
+      if (frame == null) continue;
+      if (frame.width > maxWidth) {
+        frame = img.copyResize(frame, width: maxWidth);
+      }
+      gifW ??= frame.width;
+      gifH ??= frame.height;
+      if (frame.width != gifW || frame.height != gifH) {
+        frame = img.copyResize(frame, width: gifW, height: gifH);
+      }
+      encoder.addFrame(frame);
+      used++;
+      p(0.6 + 0.4 * (n + 1) / sorted.length);
+    }
+    if (used == 0) {
+      throw const ToolError(
+        'The decoded frames could not be read as images, so no GIF '
+        'was made.',
+      );
+    }
+    final gif = encoder.finish();
+    if (gif == null || gif.isEmpty) {
+      throw const ToolError('Making the GIF failed; nothing was saved.');
+    }
+    final file = await writeOut(i.outDir, '${_stem(f)}.gif', gif);
+    p(1);
+    return ToolResult(
+      file: file,
+      imageBytes: gif,
+      bigNumber: fmtBytes(gif.length),
+      bigLabel: '$gifW×$gifH · $used frames · $fps fps',
+      note: sorted.length >= maxFrames
+          ? 'Stopped at $maxFrames frames (about '
+                '${(maxFrames / fps).toStringAsFixed(0)} seconds) so '
+                'the GIF stays a sane size. Trim the video first for '
+                'a later section.'
+          : 'GIFs hold at most 256 colors, so colors may look '
+                'banded compared with the video.',
+    );
+  });
+}
+
+Future<ToolResult> _extractFramesTool(
+  ToolInput i,
+  void Function(double) p,
+) async {
+  final f = await _mediaFile(i);
+  final every = _numOpt(
+    i,
+    'every',
+    'One frame every (seconds)',
+    fallback: 1,
+    min: 0.1,
+    max: 3600,
+  );
+  const maxFrames = 500;
+  final dir = await MediaChannel.uniqueOutputDir(
+    i.outDir,
+    '${_stem(f)}-frames',
+  );
+  final frames = await MediaChannel.extractFrames(
+    input: f.path,
+    outputDir: dir,
+    everyMs: max(1, (every * 1000).round()),
+    maxFrames: maxFrames,
+    prefix: _stem(f),
+    onProgress: p,
+  );
+  if (frames.isEmpty) {
+    throw const ToolError(
+      'No frames could be decoded from that video. It may use a '
+      'codec this phone cannot decode.',
+    );
+  }
+  final sorted = [...frames]..sort((a, b) => a.path.compareTo(b.path));
+  p(1);
+  return ToolResult(
+    file: sorted.first,
+    files: sorted,
+    bigNumber: '${sorted.length}',
+    bigLabel: sorted.length == 1 ? 'frame saved' : 'frames saved',
+    note:
+        'Saved in the ${baseName(dir.path)} folder, one frame every '
+        '${every.toStringAsFixed(every == every.roundToDouble() ? 0 : 1)} '
+        'seconds.${sorted.length >= maxFrames ? ' Stopped at $maxFrames frames.' : ''}',
+  );
+}
+
+Future<ToolResult> _thumbnailTool(ToolInput i, void Function(double) p) async {
+  final f = await _mediaFile(i);
+  final at = _numOpt(i, 'at', 'At (seconds)', fallback: 0, min: 0);
+  final output = await MediaChannel.uniqueOutput(
+    i.outDir,
+    '${_stem(f)}-thumbnail.jpg',
+  );
+  final res = await MediaChannel.thumbnail(
+    input: f.path,
+    output: output,
+    atMs: (at * 1000).round(),
+    width: 640,
+  );
+  final len = await output.length();
+  if (len == 0) {
+    try {
+      await output.delete();
+    } catch (_) {}
+    throw const ToolError(
+      'No frame could be decoded at that time. Try a different '
+      'second, inside the video.',
+    );
+  }
+  p(1);
+  return ToolResult(
+    file: output,
+    imageBytes: len <= 8 * 1024 * 1024 ? await output.readAsBytes() : null,
+    bigNumber: fmtBytes(len),
+    bigLabel: res.width > 0 && res.height > 0
+        ? '${res.width}×${res.height} · at ${at.toStringAsFixed(1)} s'
+        : 'at ${at.toStringAsFixed(1)} s',
+  );
+}
+
+const _videoExts = {
+  'mp4',
+  'mov',
+  'mkv',
+  'webm',
+  'avi',
+  'm4v',
+  '3gp',
+  'ts',
+  'mpg',
+  'mpeg',
+};
+const _audioExts = {
+  'mp3',
+  'm4a',
+  'wav',
+  'flac',
+  'ogg',
+  'opus',
+  'aac',
+  'amr',
+  'wma',
+};
+
+Future<ToolResult> _replaceVideoAudio(
+  ToolInput i,
+  void Function(double) p,
+) async {
+  if (i.files.length < 2) {
+    throw const ToolError(
+      'Pick two files: the video first, then the audio track to put '
+      'on it (MP3, M4A, WAV, FLAC or OGG).',
+    );
+  }
+  final files = [await _mediaFile(i, 0), await _mediaFile(i, 1)];
+  var video = files.firstWhere(
+    (f) => _videoExts.contains(_extOf(f)),
+    orElse: () => files[0],
+  );
+  var audio = files.firstWhere(
+    (f) => !identical(f, video) && _audioExts.contains(_extOf(f)),
+    orElse: () => identical(files[0], video) ? files[1] : files[0],
+  );
+  if (identical(video, audio)) {
+    video = files[0];
+    audio = files[1];
+  }
+  return _transcodeResult(
+    i,
+    p,
+    input: video,
+    suffix: 'new-audio',
+    ext: 'mp4',
+    options: {'replaceAudioPath': audio.path},
+    note:
+        'Audio from ${baseName(audio.path)} replaces the original '
+        'track; it is trimmed or padded to the video length.',
+  );
+}
+
+Future<ToolResult> _mergeVideos(ToolInput i, void Function(double) p) async {
+  if (i.files.length < 2) {
+    throw const ToolError('Pick at least two videos to join.');
+  }
+  final files = <File>[];
+  for (var n = 0; n < i.files.length; n++) {
+    files.add(await _mediaFile(i, n));
+  }
+  return _transcodeResult(
+    i,
+    p,
+    input: files.first,
+    suffix: 'merged',
+    ext: 'mp4',
+    mergeInputs: files,
+    note:
+        '${files.length} videos joined in the order picked, '
+        're-encoded to the first video\'s size and frame rate.',
+  );
+}
+
+Future<ToolResult> _boomerangVideo(ToolInput i, void Function(double) p) async {
+  final f = await _mediaFile(i);
+  return _withTempDir((tmp) async {
+    Future<File> temp(String name) async {
+      final t = File('${tmp.path}${Platform.pathSeparator}$name');
+      await t.create();
+      return t;
+    }
+
+    final forward = await temp('forward.mp4');
+    await MediaChannel.transcode(
+      input: f.path,
+      output: forward,
+      onProgress: _scaleProgress(p, 0, 1 / 3),
+    );
+    final backward = await temp('backward.mp4');
+    await MediaChannel.transcode(
+      input: f.path,
+      output: backward,
+      options: const {'reverse': true},
+      onProgress: _scaleProgress(p, 1 / 3, 2 / 3),
+    );
+    return _transcodeResult(
+      i,
+      _scaleProgress(p, 2 / 3, 1),
+      input: f,
+      suffix: 'boomerang',
+      ext: 'mp4',
+      mergeInputs: [forward, backward],
+      note:
+          'Forward, then reversed, back to back. Boomerang is '
+          'limited to clips up to 60 seconds.',
+    );
+  });
+}
+
+Future<ToolResult> _burnSubtitles(ToolInput i, void Function(double) p) async {
+  File? video;
+  File? srtFile;
+  for (var n = 0; n < i.files.length; n++) {
+    final f = await _mediaFile(i, n);
+    if (_extOf(f) == 'srt') {
+      srtFile ??= f;
+    } else {
+      video ??= f;
+    }
+  }
+  if (video == null) {
+    throw const ToolError(
+      'Pick the video and its .srt subtitle file (two files), or '
+      'pick the video and paste the SRT text in the field.',
+    );
+  }
+  final pasted = i.fieldRaw('srt').trim().isNotEmpty
+      ? i.fieldRaw('srt')
+      : i.text;
+  Future<ToolResult> run(String srtPath) => _transcodeResult(
+    i,
+    p,
+    input: video!,
+    suffix: 'subtitled',
+    ext: 'mp4',
+    options: {'subtitlesPath': srtPath},
+    note:
+        'Subtitles are drawn into the picture itself, so they show '
+        'in every player and cannot be switched off.',
+  );
+  if (srtFile != null) return run(srtFile.path);
+  if (!pasted.contains('-->')) {
+    throw const ToolError(
+      'No subtitles found. Pick the video plus its .srt file, or '
+      'paste SRT text (with --> time lines) in the field.',
+    );
+  }
+  return _withTempDir((tmp) async {
+    final srt = File('${tmp.path}${Platform.pathSeparator}subs.srt');
+    await srt.writeAsString(pasted, flush: true);
+    return run(srt.path);
+  });
+}
+
+Future<ToolResult> _blurVideoRegion(
+  ToolInput i,
+  void Function(double) p,
+) async {
+  final f = await _mediaFile(i);
+  final x = _numOpt(i, 'x', 'X %', fallback: 25, min: 0, max: 100);
+  final y = _numOpt(i, 'y', 'Y %', fallback: 25, min: 0, max: 100);
+  final w = _numOpt(i, 'w', 'Width %', fallback: 50, min: 1, max: 100);
+  final h = _numOpt(i, 'h', 'Height %', fallback: 50, min: 1, max: 100);
+  if (x + w > 100 || y + h > 100) {
+    throw const ToolError(
+      'That region runs past the edge of the video (X + width and '
+      'Y + height must each be 100 or less).',
+    );
+  }
+  return _transcodeResult(
+    i,
+    p,
+    input: f,
+    suffix: 'blurred',
+    ext: 'mp4',
+    options: {
+      'blurX': x / 100,
+      'blurY': y / 100,
+      'blurW': w / 100,
+      'blurH': h / 100,
+    },
+    note:
+        'The region is pixelated in every frame. Check the result '
+        'before sharing — blur is not a guarantee against every '
+        'recovery attempt.',
+  );
+}
+
+Future<ToolResult> _watermarkVideo(ToolInput i, void Function(double) p) async {
+  final f = await _mediaFile(i);
+  var text = i.field('watermark');
+  if (text.isEmpty) text = i.text.trim();
+  if (text.isEmpty) {
+    throw const ToolError('Type the watermark text first.');
+  }
+  if (text.length > 80) {
+    throw const ToolError('Keep the watermark to 80 characters or less.');
+  }
+  return _transcodeResult(
+    i,
+    p,
+    input: f,
+    suffix: 'watermarked',
+    ext: 'mp4',
+    options: {'watermarkText': text},
+    note: 'The text is drawn into the bottom-right of every frame.',
+  );
+}
 
 img.ColorRgb8 _parseColor(String s, img.ColorRgb8 fallback) {
   var t = s.trim().replaceFirst('#', '');
@@ -1973,7 +2989,8 @@ _Wav _parseWav(Uint8List b, String fileName) {
   if (!_isWav(b)) {
     throw ToolError(
       '"$fileName" is not a WAV file. This tool works on WAV audio in '
-      'the base app; MP3/M4A/FLAC/OGG need the Media pack to decode.',
+      'this tool; convert it to WAV first with the MP3/M4A/FLAC/OGG '
+      'to WAV tools.',
     );
   }
   final view = ByteData.sublistView(b);
@@ -2376,14 +3393,31 @@ const _tagNames = {
 };
 
 Map<String, ToolHandler> _audioHandlers() => {
-  'mp3_to_wav': _packHandler('Decoding MP3'),
-  'wav_to_mp3': _packHandler('Encoding MP3'),
-  'm4a_to_mp3': _packHandler('Decoding M4A/AAC and encoding MP3'),
-  'flac_to_mp3': _packHandler('Decoding FLAC and encoding MP3'),
-  'ogg_to_mp3': _packHandler('Decoding OGG and encoding MP3'),
-  'mp3_to_ogg': _packHandler('Decoding MP3 and encoding OGG'),
-  'mp3_to_aac': _packHandler('Decoding MP3 and encoding AAC'),
-  'mp3_to_opus': _packHandler('Decoding MP3 and encoding Opus'),
+  'mp3_to_wav': (i, p) => _decodeToWav(i, p),
+  'wav_to_mp3': (i, p) => _toMp3(i, p, directWav: true),
+  'm4a_to_mp3': (i, p) => _toMp3(i, p),
+  'flac_to_mp3': (i, p) => _toMp3(i, p),
+  'ogg_to_mp3': (i, p) => _toMp3(i, p),
+  'mp3_to_ogg': _simpleTranscode(
+    null,
+    'ogg',
+    {'audioOnly': true, 'container': 'ogg', 'audioCodec': 'opus'},
+    'This is Opus audio in an Ogg container (.ogg). Vorbis '
+        'encoding is not available on Android, so Opus is used — most '
+        'modern players handle it.',
+  ),
+  'mp3_to_aac': _simpleTranscode(
+    null,
+    'm4a',
+    {'audioOnly': true, 'container': 'm4a', 'audioCodec': 'aac'},
+    'AAC audio lives in an M4A container, so the file ends in '
+        '.m4a — that is the standard name for AAC audio files.',
+  ),
+  'mp3_to_opus': _simpleTranscode(null, 'opus', {
+    'audioOnly': true,
+    'container': 'ogg',
+    'audioCodec': 'opus',
+  }),
   'voice_recorder': (i, p) async => throw const ToolError(
     'Recording happens on the recorder screen with the microphone. '
     'Open Voice recorder there; recordings save as WAV so every '
@@ -2501,8 +3535,8 @@ Map<String, ToolHandler> _audioHandlers() => {
       note:
           'WAV made smaller by lowering the sample rate'
           '${bits == 8 ? ' and bit depth' : ''}. Smaller file, '
-          'slightly duller sound. True MP3-style compression needs '
-          'the Media pack.',
+          'slightly duller sound. For true MP3-style compression use '
+          'WAV to MP3.',
     );
   },
   'normalize_audio_loudness': (i, p) async {
@@ -2603,8 +3637,8 @@ Map<String, ToolHandler> _audioHandlers() => {
       'speed',
       note:
           'Speed and pitch change together, like a record '
-          'spinning faster. Keeping pitch while changing speed '
-          'needs the Media pack.',
+          'spinning faster. Keeping pitch while changing speed is '
+          'not supported yet.',
     );
   },
   'reverse_audio': (i, p) async {
@@ -2883,7 +3917,7 @@ Map<String, ToolHandler> _audioHandlers() => {
       note:
           'Up to 30 seconds of WAV. Set it as your ringtone from '
           'your phone\'s sound settings; some phones want MP3/OGG '
-          'instead, which needs the Media pack.',
+          'instead — convert with WAV to MP3.',
     );
   },
   'audio_waveform_image': (i, p) async {
@@ -3846,34 +4880,57 @@ Future<ToolResult> _extractSubtitles(ToolInput i) async {
 }
 
 Map<String, ToolHandler> _videoHandlers() => {
-  'mov_to_mp4': _packHandler('Converting MOV to MP4'),
-  'mkv_to_mp4': _packHandler('Converting MKV to MP4'),
-  'webm_to_mp4': _packHandler('Converting WebM to MP4'),
-  'avi_to_mp4': _packHandler('Converting AVI to MP4'),
-  'mp4_to_webm': _packHandler('Converting MP4 to WebM'),
-  'mp4_to_gif': _packHandler('Turning video frames into a GIF'),
-  'gif_to_mp4': _packHandler('Turning a GIF into a video'),
-  'compress_video': _packHandler('Re-encoding video smaller'),
-  'trim_video': _packHandler('Cutting video'),
-  'crop_video': _packHandler('Cropping video'),
-  'resize_video': _packHandler('Resizing video'),
-  'rotate_video': _packHandler('Rotating video'),
-  'flip_video': _packHandler('Flipping video'),
-  'change_video_speed': _packHandler('Changing video speed'),
-  'reverse_video': _packHandler('Reversing video'),
-  'extract_audio_as_mp3': _packHandler('Extracting and encoding MP3 audio'),
-  'extract_audio_as_wav': _packHandler('Decoding the audio track to WAV'),
-  'extract_video_frames': _packHandler('Decoding video frames'),
-  'video_thumbnail_maker': _packHandler('Decoding a video frame'),
-  'replace_video_audio': _packHandler('Replacing the audio track'),
-  'merge_videos': _packHandler('Joining videos'),
-  'video_watermark': _packHandler('Drawing on video frames'),
-  'burn_subtitles_into_video': _packHandler('Burning subtitles into frames'),
-  'change_video_fps': _packHandler('Changing the frame rate'),
-  'loop_video': _packHandler('Looping video'),
-  'boomerang_video': _packHandler('Making a boomerang video'),
-  'blur_video_region': _packHandler('Blurring part of the video'),
-  'convert_video_to_hevc': _packHandler('Encoding HEVC/H.265'),
+  'mov_to_mp4': _simpleTranscode(null, 'mp4'),
+  'mkv_to_mp4': _simpleTranscode(null, 'mp4'),
+  'webm_to_mp4': _simpleTranscode(null, 'mp4'),
+  'avi_to_mp4': _simpleTranscode(
+    null,
+    'mp4',
+    const {},
+    'AVI support depends on the codecs inside the file; older '
+        'DivX/Xvid AVIs may not decode on this phone.',
+  ),
+  'mp4_to_webm': _simpleTranscode(
+    null,
+    'webm',
+    {'container': 'webm', 'videoCodec': 'vp9', 'audioCodec': 'opus'},
+    'WebM (VP9 + Opus) needs Android 10 or newer and a VP9 '
+        'encoder; if this phone lacks one you will get an honest '
+        'error instead of a broken file.',
+  ),
+  'mp4_to_gif': _mp4ToGif,
+  'gif_to_mp4': _simpleTranscode(null, 'mp4', {
+    'gifInput': true,
+  }, 'The GIF animation becomes an MP4 video (no audio).'),
+  'compress_video': _compressVideo,
+  'trim_video': _trimVideo,
+  'crop_video': _cropVideo,
+  'resize_video': _resizeVideo,
+  'rotate_video': _rotateVideo,
+  'flip_video': _flipVideo,
+  'change_video_speed': _speedVideo,
+  'reverse_video': _simpleTranscode('reversed', 'mp4', {
+    'reverse': true,
+  }, 'Reversing is limited to clips up to 60 seconds / 720p.'),
+  'extract_audio_as_mp3': (i, p) => _toMp3(i, p, suffix: 'audio'),
+  'extract_audio_as_wav': (i, p) => _decodeToWav(i, p, suffix: 'audio'),
+  'extract_video_frames': _extractFramesTool,
+  'video_thumbnail_maker': _thumbnailTool,
+  'replace_video_audio': _replaceVideoAudio,
+  'merge_videos': _mergeVideos,
+  'video_watermark': _watermarkVideo,
+  'burn_subtitles_into_video': _burnSubtitles,
+  'change_video_fps': _fpsVideo,
+  'loop_video': _loopVideo,
+  'boomerang_video': _boomerangVideo,
+  'blur_video_region': _blurVideoRegion,
+  'convert_video_to_hevc': _simpleTranscode(
+    'hevc',
+    'mp4',
+    {'videoCodec': 'hevc'},
+    'HEVC/H.265 files are smaller but do not play everywhere; '
+        'this needs a phone with an HEVC encoder.',
+  ),
   'video_info_viewer': (i, p) => _videoInfo(i),
   'remove_video_metadata': (i, p) async {
     final bytes = await _readCapped(

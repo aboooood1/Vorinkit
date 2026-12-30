@@ -55,6 +55,7 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         val messenger = flutterEngine.dartExecutor.binaryMessenger
+        MediaEngine.register(messenger)
 
         MethodChannel(messenger, "vorinkit/incoming").setMethodCallHandler { call, result ->
             if (call.method == "getInitial") {

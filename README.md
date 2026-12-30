@@ -1,5 +1,3 @@
-<p align="center"><img src="docs/assets/logo.png" alt="Vorinkit — 433 offline tools by Orin Developers" width="128"></p>
-
 # Vorinkit
 
 433 tools in one app — PDF, image, video, audio, archive & files, text &
@@ -12,12 +10,16 @@ exceptions: speech tools may use your phone maker's speech service
 (which can process audio off-device depending on your settings), and
 the store build shows small banner ads.
 
-Honestly: 395 of the 433 tools work fully in this build. The other 38
-(mostly video conversion, a few compressed-audio conversions, AI image
-tools) need an extra pack; the app says so plainly instead of faking
-a result. 7z extraction (LZMA/LZMA2/Copy, pure Dart) is built in.
+Honestly: 431 of the 433 tools work fully in this build. The other 2
+(AI background removal and AI upscaling) need a future model pack; the
+app says so plainly instead of faking a result. 7z extraction
+(LZMA/LZMA2/Copy, pure Dart) is built in. Video/audio converting and
+editing use Android's built-in codecs (MediaCodec) plus the bundled
+LAME 3.100 MP3 encoder (LGPL-2.0+, separate .so, source offer in
+About/licences); a few formats depend on the phone (HEVC encode,
+WebM, AVI) and fail with a plain message where unsupported.
 
-## Features (1.2.0)
+## Features (1.3.0)
 
 - Home-screen widget and app shortcuts (Search, Scan QR, Remove EXIF,
   Compress image); share images/PDFs/text into Vorinkit from other apps
@@ -32,14 +34,14 @@ a result. 7z extraction (LZMA/LZMA2/Copy, pure Dart) is built in.
   (orindevs/Vorinkit, packs-v1) with SHA-256 verification, progress,
   cancel, delete, and manual zip import. Both flavors can download;
   simple stays ad-free and uses internet only for pack downloads.
-  Pack engines (AI/Media) are not implemented yet — installing a pack
-  saves its data, tools unlock in a future update, nothing is faked.
+  Media/Archive tools are built in; the AI model pack is the future
+  download. Nothing is faked.
 
 ## Flavors
 
 - `store` — Play build with AdMob banner placements (test ad IDs until
   real ones are configured in `lib/core/ads_config.dart`).
-- `simple` — no ads, no internet permission.
+- `simple` — no ads; internet only for user-tapped pack downloads.
 
 ```sh
 flutter build apk --release --flavor simple

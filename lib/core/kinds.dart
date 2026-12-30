@@ -44,9 +44,14 @@ ToolKind kindOf(ToolDef t) {
     case 'Video':
     case 'Audio':
       // add_audio_cover_art needs the MP3 *and* the cover image.
+      // replace_video_audio needs video + audio; burn_subtitles
+      // needs video + .srt (the text box is not shown for file
+      // tools, so both must be multi-pick).
       if (t.id == 'merge_videos' ||
           t.id == 'merge_audio' ||
-          t.id == 'add_audio_cover_art') {
+          t.id == 'add_audio_cover_art' ||
+          t.id == 'replace_video_audio' ||
+          t.id == 'burn_subtitles_into_video') {
         return ToolKind.files;
       }
       return ToolKind.file;
@@ -132,11 +137,14 @@ String descOf(ToolDef t) {
 
 /// Tools whose screen shows the quality slider (Small/Balanced/Best).
 bool hasQualitySlider(ToolDef t) =>
-    // Only tools whose handler actually reads the slider. Pack tools
-    // (compress_video), field-driven ones (compress_audio_bitrate,
+    // Only tools whose handler actually reads the slider.
+    // compress_video maps Small/Balanced/Best to 20/50/90% of the
+    // source bitrate. Field-driven ones (compress_audio_bitrate,
     // pdf_to_* via DPI field, resize_image via size fields) must not
     // show a dead control.
-    t.id == 'compress_pdf' || t.id == 'compress_image';
+    t.id == 'compress_pdf' ||
+    t.id == 'compress_image' ||
+    t.id == 'compress_video';
 
 /// Tools whose screen shows a generic amount slider.
 bool hasAmountSlider(ToolDef t) => const {

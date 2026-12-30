@@ -12,3 +12,6 @@
 -keep class * extends androidx.room.RoomDatabase { <init>(); }
 -keep class androidx.startup.** { *; }
 -dontwarn androidx.work.**
+# Mp3Encoder JNI: native method name is bound to the Kotlin class/method
+# name (Java_com_vorinkit_vorinkit_Mp3Encoder_nativeEncode) — do not rename.
+-keep class com.vorinkit.vorinkit.Mp3Encoder { *; }

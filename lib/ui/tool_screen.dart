@@ -44,15 +44,6 @@ String packExplanation(ToolDef t) {
     return 'This needs the AI pack: an on-device segmentation model '
         'that finds the subject. It is not in this build yet.';
   }
-  if (t.category == 'Video') {
-    return 'This needs the Media pack: a real video codec engine '
-        '(FFmpeg-class) for converting and editing video. It is not '
-        'in this build yet.';
-  }
-  if (t.category == 'Audio') {
-    return 'This needs the Media pack: compressed-audio codecs '
-        '(MP3/AAC/Opus). WAV tools work now.';
-  }
   return 'This tool needs an extra pack that is not in this build yet.';
 }
 

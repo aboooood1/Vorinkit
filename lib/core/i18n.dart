@@ -28,7 +28,7 @@ class VkStrings {
   String get settings => _pick('Settings', 'سیٹنگز', 'الإعدادات');
   String get search => _pick('Search', 'تلاش', 'بحث');
   String get searchHint =>
-      _pick('Search 395 tools', '395 ٹولز تلاش کریں', 'ابحث في 395 أداة');
+      _pick('Search 431 tools', '431 ٹولز تلاش کریں', 'ابحث في 431 أداة');
   String get searchToolsHint =>
       _pick('Search tools', 'ٹولز تلاش کریں', 'ابحث في الأدوات');
   String get private => _pick('Private', 'نجی', 'خاص');
@@ -48,9 +48,9 @@ class VkStrings {
   String get newTask => _pick('New task', 'نیا کام', 'مهمة جديدة');
   String get recent => _pick('RECENT', 'حالیہ', 'الأخيرة');
   String get toolsOffline => _pick(
-    '395 tools · offline',
-    '395 ٹولز · آف لائن',
-    '395 أداة · دون اتصال',
+    '431 tools · offline',
+    '431 ٹولز · آف لائن',
+    '431 أداة · دون اتصال',
   );
   String get headlineA => _pick('Every tool.\n', 'ہر ٹول۔\n', 'كل أداة.\n');
   String get headlineB =>
@@ -205,7 +205,7 @@ class VkStrings {
   );
   String get packs => _pick('Extra packs', 'اضافی پیکس', 'الحزم الإضافية');
   String get packsSubtitle => _pick(
-    'AI and Media packs you can download from GitHub',
+    'AI pack downloads from GitHub; Media and Archive are built in',
     'AI اور میڈیا پیکس جو آپ GitHub سے ڈاؤن لوڈ کر سکتے ہیں',
     'حزم الذكاء الاصطناعي والوسائط التي يمكنك تنزيلها من GitHub',
   );
@@ -239,14 +239,14 @@ class VkStrings {
   );
   String aboutBody(bool ads) => ads
       ? _pick(
-          '395 tools work fully on your phone (38 need a future pack). Your files are never uploaded. Internet is used by ads and by extra-pack downloads from GitHub when you tap Download; speech tools may use your phone maker’s speech service.',
-          '395 ٹولز مکمل طور پر آپ کے فون پر چلتے ہیں (38 کے لیے مستقبل کا پیک چاہیے)۔ آپ کی فائلیں کبھی اپ لوڈ نہیں ہوتیں۔ انٹرنیٹ اشتہارات اور، جب آپ ڈاؤن لوڈ دبائیں، GitHub سے اضافی پیک ڈاؤن لوڈ استعمال کرتے ہیں؛ اسپیچ ٹولز فون بنانے والی کمپنی کی سروس استعمال کر سکتے ہیں۔',
-          'تعمل 395 أداة بالكامل على هاتفك (38 تحتاج حزمة مستقبلية). لا تُرفع ملفاتك أبدًا. تستخدم الإعلانات الإنترنت، وكذلك تنزيل الحزم الإضافية من GitHub عندما تضغط تنزيل؛ وقد تستخدم أدوات الكلام خدمة صانع هاتفك.',
+          '431 tools work fully on your phone (2 AI tools need a future pack). Your files are never uploaded. Internet is used by ads and by extra-pack downloads from GitHub when you tap Download; speech tools may use your phone maker’s speech service.',
+          '431 ٹولز مکمل طور پر آپ کے فون پر چلتے ہیں (2 AI ٹولز کے لیے مستقبل کا پیک چاہیے)۔ آپ کی فائلیں کبھی اپ لوڈ نہیں ہوتیں۔ انٹرنیٹ اشتہارات اور، جب آپ ڈاؤن لوڈ دبائیں، GitHub سے اضافی پیک ڈاؤن لوڈ استعمال کرتے ہیں؛ اسپیچ ٹولز فون بنانے والی کمپنی کی سروس استعمال کر سکتے ہیں۔',
+          'تعمل 431 أداة بالكامل على هاتفك (أداتا ذكاء اصطناعي تحتاجان حزمة مستقبلية). لا تُرفع ملفاتك أبدًا. تستخدم الإعلانات الإنترنت، وكذلك تنزيل الحزم الإضافية من GitHub عندما تضغط تنزيل؛ وقد تستخدم أدوات الكلام خدمة صانع هاتفك.',
         )
       : _pick(
-          '395 tools work fully on your phone (38 need a future pack). Your files are never uploaded. This version has no ads; internet is used only when you download an extra pack from GitHub, and speech tools may use your phone maker’s speech service.',
-          '395 ٹولز مکمل طور پر آپ کے فون پر چلتے ہیں (38 کے لیے مستقبل کا پیک چاہیے)۔ آپ کی فائلیں کبھی اپ لوڈ نہیں ہوتیں۔ اس ورژن میں اشتہارات نہیں؛ انٹرنیٹ صرف تب استعمال ہوتا ہے جب آپ GitHub سے اضافی پیک ڈاؤن لوڈ کریں، اور اسپیچ ٹولز فون بنانے والی کمپنی کی سروس استعمال کر سکتے ہیں۔',
-          'تعمل 395 أداة بالكامل على هاتفك (38 تحتاج حزمة مستقبلية). لا تُرفع ملفاتك أبدًا. هذا الإصدار بلا إعلانات؛ يُستخدم الإنترنت فقط عندما تنزّل حزمة إضافية من GitHub، وقد تستخدم أدوات الكلام خدمة صانع هاتفك.',
+          '431 tools work fully on your phone (2 AI tools need a future pack). Your files are never uploaded. This version has no ads; internet is used only when you download an extra pack from GitHub, and speech tools may use your phone maker’s speech service.',
+          '431 ٹولز مکمل طور پر آپ کے فون پر چلتے ہیں (2 AI ٹولز کے لیے مستقبل کا پیک چاہیے)۔ آپ کی فائلیں کبھی اپ لوڈ نہیں ہوتیں۔ اس ورژن میں اشتہارات نہیں؛ انٹرنیٹ صرف تب استعمال ہوتا ہے جب آپ GitHub سے اضافی پیک ڈاؤن لوڈ کریں، اور اسپیچ ٹولز فون بنانے والی کمپنی کی سروس استعمال کر سکتے ہیں۔',
+          'تعمل 431 أداة بالكامل على هاتفك (أداتا ذكاء اصطناعي تحتاجان حزمة مستقبلية). لا تُرفع ملفاتك أبدًا. هذا الإصدار بلا إعلانات؛ يُستخدم الإنترنت فقط عندما تنزّل حزمة إضافية من GitHub، وقد تستخدم أدوات الكلام خدمة صانع هاتفك.',
         );
   String get licences => _pick(
     'Open-source licences',
@@ -316,7 +316,7 @@ class VkStrings {
   // Packs
   String get packsTitle => packs;
   String get packsIntro => _pick(
-    'Extra packs download from the official Vorinkit GitHub releases, only when you tap Download, and every download is checked against its SHA-256 hash. Installing a pack saves its data on this phone — the pack engines arrive in a future app update, so these tools do not work yet even with a pack installed.',
+    'Extra packs download from the official Vorinkit GitHub releases, only when you tap Download, and every download is checked against its SHA-256 hash. Media and Archive tools are already built in; only the AI pack is a future download.',
     'اضافی پیکس سرکاری Vorinkit GitHub ریلیزز سے صرف تب ڈاؤن لوڈ ہوتے ہیں جب آپ ڈاؤن لوڈ دبائیں، اور ہر ڈاؤن لوڈ اس کے SHA-256 ہیش سے جانچا جاتا ہے۔ پیک انسٹال کرنے سے اس کا ڈیٹا اس فون پر محفوظ ہوتا ہے — پیک انجن مستقبل کی ایپ اپڈیٹ میں آئیں گے، اس لیے پیک انسٹال ہونے پر بھی یہ ٹولز ابھی کام نہیں کرتے۔',
     'تُنزَّل الحزم الإضافية من إصدارات Vorinkit الرسمية على GitHub فقط عندما تضغط تنزيل، ويُتحقق من كل تنزيل ببصمة SHA-256. تثبيت الحزمة يحفظ بياناتها على هذا الهاتف — محركات الحزم تأتي في تحديث مستقبلي للتطبيق، لذا لا تعمل هذه الأدوات بعد حتى مع تثبيت الحزمة.',
   );
@@ -343,9 +343,9 @@ class VkStrings {
   );
   String get mediaPackName => _pick('Media pack', 'میڈیا پیک', 'حزمة الوسائط');
   String get mediaPackBlurb => _pick(
-    'A real video/audio codec engine (FFmpeg-class) for converting and editing compressed media. WAV and plain tools work now.',
-    'کمپریسڈ میڈیا بدلنے اور ایڈٹ کرنے کے لیے اصل ویڈیو/آڈیو کوڈیک انجن (FFmpeg درجہ)۔ WAV اور سادہ ٹولز ابھی کام کرتے ہیں۔',
-    'محرك ترميز فيديو/صوت حقيقي (بمستوى FFmpeg) لتحويل الوسائط المضغوطة وتحريرها. أدوات WAV والأدوات البسيطة تعمل الآن.',
+    'Video and audio converting/editing is built in, using your phone\'s own codecs plus the LAME MP3 encoder. Nothing to download. A few formats depend on your phone (HEVC/WebM/AVI) and the app says so plainly.',
+    'ویڈیو اور آڈیو بدلنا/ایڈٹ کرنا ایپ میں شامل ہے، فون کے اپنے کوڈیکس اور LAME MP3 انکوڈر کے ساتھ۔ کچھ ڈاؤن لوڈ نہیں کرنا۔ چند فارمیٹس فون پر منحصر ہیں (HEVC/WebM/AVI) اور ایپ صاف بتاتی ہے۔',
+    'تحويل وتحرير الفيديو والصوت مضمّن في التطبيق باستخدام ترميزات هاتفك ومشفّر LAME MP3. لا شيء للتنزيل. بعض الصيغ تعتمد على الهاتف (HEVC/WebM/AVI) ويخبرك التطبيق بوضوح.',
   );
   String get archivePackName =>
       _pick('Archive pack', 'آرکائیو پیک', 'حزمة الأرشيف');
@@ -501,15 +501,15 @@ class VkStrings {
 
   // Onboarding / splash
   String get splashTagline => _pick(
-    '395 tools. On your phone.',
-    '395 ٹولز۔ آپ کے فون پر۔',
-    '395 أداة. على هاتفك.',
+    '431 tools. On your phone.',
+    '431 ٹولز۔ آپ کے فون پر۔',
+    '431 أداة. على هاتفك.',
   );
 
   /// (title, body) per onboarding page.
   List<(String, String)> onboardingPages(bool ads) => [
     (
-      _pick('395 tools, one app', '395 ٹولز، ایک ایپ', '395 أداة، تطبيق واحد'),
+      _pick('431 tools, one app', '431 ٹولز، ایک ایپ', '431 أداة، تطبيق واحد'),
       _pick(
         'PDF, image, audio, QR, OCR, security, converters and more — everything runs on your phone, nothing is uploaded.',
         'PDF، تصویر، آڈیو، QR، OCR، سیکیورٹی، کنورٹرز اور بہت کچھ — سب آپ کے فون پر چلتا ہے، کچھ اپ لوڈ نہیں ہوتا۔',

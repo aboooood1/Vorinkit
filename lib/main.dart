@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
@@ -16,6 +17,22 @@ import 'ui/theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // LAME MP3 encoder (LGPL-2.0+): credit + source offer in licences.
+  LicenseRegistry.addLicense(() async* {
+    yield const LicenseEntryWithLineBreaks(
+      ['LAME MP3 encoder'],
+      '''
+Vorinkit bundles the LAME 3.100 MP3 encoder as a separate shared
+library (libvorinkit_lame.so), dynamically linked, under the GNU
+Lesser General Public License v2.0 or later. LAME is copyright the
+LAME project (lame.sourceforge.io). The full licence text ships in
+the app at assets/licenses/lame-LGPL.txt. Corresponding source
+(LAME 3.100, unmodified) is available from
+https://downloads.sourceforge.net/project/lame/lame/3.100/lame-3.100.tar.gz
+and on request from the publisher. You may replace the shared
+library with your own build of LAME.''',
+    );
+  });
   LucideIcons.forceCompileTimeTreeShaking();
   await pdfrxFlutterInitialize();
   // Ads, user-tapped pack downloads from GitHub (and the phone
