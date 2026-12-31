@@ -35,6 +35,19 @@ android {
         ndk { abiFilters += listOf("arm64-v8a") }
     }
 
+    // abiFilters alone does not strip plugin AAR native libs in this
+    // AGP/Flutter combo (1.4.0 simple APK was 168.9MB with armeabi/x86_64
+    // ONNX+MLKit libs). Exclude non-arm64 jniLibs from packaging.
+    packaging {
+        jniLibs {
+            excludes += listOf(
+                "lib/armeabi-v7a/**",
+                "lib/x86/**",
+                "lib/x86_64/**",
+            )
+        }
+    }
+
     // store = Play build (4 AdMob placements); simple = GitHub build (no ads).
     flavorDimensions += "edition"
     productFlavors {
