@@ -27,8 +27,11 @@ class VkStrings {
   String get history => _pick('History', 'ہسٹری', 'السجل');
   String get settings => _pick('Settings', 'سیٹنگز', 'الإعدادات');
   String get search => _pick('Search', 'تلاش', 'بحث');
-  String get searchHint =>
-      _pick('Search 431 tools', '431 ٹولز تلاش کریں', 'ابحث في 431 أداة');
+  String get searchHint => _pick(
+    'Search 433 tools · 2 need AI pack',
+    '433 ٹولز تلاش کریں · 2 کو AI پیک چاہیے',
+    'ابحث في 433 أداة · أداتان تحتاجان حزمة الذكاء الاصطناعي',
+  );
   String get searchToolsHint =>
       _pick('Search tools', 'ٹولز تلاش کریں', 'ابحث في الأدوات');
   String get private => _pick('Private', 'نجی', 'خاص');
@@ -48,23 +51,23 @@ class VkStrings {
   String get newTask => _pick('New task', 'نیا کام', 'مهمة جديدة');
   String get recent => _pick('RECENT', 'حالیہ', 'الأخيرة');
   String get toolsOffline => _pick(
-    '431 tools · offline',
-    '431 ٹولز · آف لائن',
-    '431 أداة · دون اتصال',
+    '433 tools · 2 need AI pack download',
+    '433 ٹولز · 2 کو AI پیک ڈاؤن لوڈ چاہیے',
+    '433 أداة · أداتان تحتاجان تنزيل حزمة الذكاء الاصطناعي',
   );
   String get headlineA => _pick('Every tool.\n', 'ہر ٹول۔\n', 'كل أداة.\n');
   String get headlineB =>
       _pick('On your phone.', 'آپ کے فون پر۔', 'على هاتفك.');
   String homeSubtitle(bool ads) => ads
       ? _pick(
-          'Tools work on your phone; ads need internet, and extra packs download from GitHub only when you tap Download. Speech tools may use your phone maker’s service. Files are never uploaded.',
-          'ٹولز آپ کے فون پر چلتے ہیں؛ اشتہارات کے لیے انٹرنیٹ چاہیے، اور اضافی پیکس صرف تب GitHub سے ڈاؤن لوڈ ہوتے ہیں جب آپ ڈاؤن لوڈ دبائیں۔ اسپیچ ٹولز فون بنانے والی کمپنی کی سروس استعمال کر سکتے ہیں۔ فائلیں کبھی اپ لوڈ نہیں ہوتیں۔',
-          'تعمل الأدوات على هاتفك؛ تحتاج الإعلانات إلى الإنترنت، وتُنزَّل الحزم الإضافية من GitHub فقط عندما تضغط تنزيل. قد تستخدم أدوات الكلام خدمة صانع هاتفك. لا تُرفع ملفاتك أبدًا.',
+          'Tools work on your phone; ads need internet, and the AI pack downloads from its official model sources only when you tap Download. Speech tools may use your phone maker’s service. Files are never uploaded.',
+          'ٹولز آپ کے فون پر چلتے ہیں؛ اشتہارات کے لیے انٹرنیٹ چاہیے، اور AI پیک صرف تب اپنے سرکاری ماڈل ذرائع سے ڈاؤن لوڈ ہوتا ہے جب آپ ڈاؤن لوڈ دبائیں۔ اسپیچ ٹولز فون بنانے والی کمپنی کی سروس استعمال کر سکتے ہیں۔ فائلیں کبھی اپ لوڈ نہیں ہوتیں۔',
+          'تعمل الأدوات على هاتفك؛ تحتاج الإعلانات إلى الإنترنت، وتُنزَّل حزمة الذكاء الاصطناعي من مصادر نماذجها الرسمية فقط عندما تضغط تنزيل. قد تستخدم أدوات الكلام خدمة صانع هاتفك. لا تُرفع ملفاتك أبدًا.',
         )
       : _pick(
-          'Tools work on your phone; this version has no ads, and internet is used only when you download an extra pack from GitHub. Speech tools may use your phone maker’s service. Files are never uploaded.',
-          'ٹولز آپ کے فون پر چلتے ہیں؛ اس ورژن میں اشتہارات نہیں، اور انٹرنیٹ صرف تب استعمال ہوتا ہے جب آپ GitHub سے اضافی پیک ڈاؤن لوڈ کریں۔ اسپیچ ٹولز فون بنانے والی کمپنی کی سروس استعمال کر سکتے ہیں۔ فائلیں کبھی اپ لوڈ نہیں ہوتیں۔',
-          'تعمل الأدوات على هاتفك؛ هذا الإصدار بلا إعلانات، ويُستخدم الإنترنت فقط عندما تنزّل حزمة إضافية من GitHub. قد تستخدم أدوات الكلام خدمة صانع هاتفك. لا تُرفع ملفاتك أبدًا.',
+          'Tools work on your phone; this version has no ads, and internet is used only when you download the AI pack from its official model sources. Speech tools may use your phone maker’s service. Files are never uploaded.',
+          'ٹولز آپ کے فون پر چلتے ہیں؛ اس ورژن میں اشتہارات نہیں، اور انٹرنیٹ صرف تب استعمال ہوتا ہے جب آپ AI پیک اس کے سرکاری ماڈل ذرائع سے ڈاؤن لوڈ کریں۔ اسپیچ ٹولز فون بنانے والی کمپنی کی سروس استعمال کر سکتے ہیں۔ فائلیں کبھی اپ لوڈ نہیں ہوتیں۔',
+          'تعمل الأدوات على هاتفك؛ هذا الإصدار بلا إعلانات، ويُستخدم الإنترنت فقط عندما تنزّل حزمة الذكاء الاصطناعي من مصادر نماذجها الرسمية. قد تستخدم أدوات الكلام خدمة صانع هاتفك. لا تُرفع ملفاتك أبدًا.',
         );
   String noMatch(String q) => _pick(
     'No tools match "$q"',
@@ -95,9 +98,9 @@ class VkStrings {
   String get toolOfDay => _pick('Tool of the day', 'آج کا ٹول', 'أداة اليوم');
   String get tipLabel => _pick('Tip', 'مشورہ', 'نصيحة');
   String get packsNote => _pick(
-    '39 extra tools need a future pack — see what is coming',
-    '39 اضافی ٹولز کے لیے مستقبل کا پیک چاہیے — دیکھیں کیا آ رہا ہے',
-    'تحتاج 39 أداة إضافية إلى حزمة مستقبلية — اطّلع على القادم',
+    '2 AI tools need the AI pack download (9.4 MB) — get it here',
+    '2 AI ٹولز کے لیے AI پیک ڈاؤن لوڈ (9.4 MB) چاہیے — یہاں سے لیں',
+    'أداتا ذكاء اصطناعي تحتاجان تنزيل حزمة الذكاء الاصطناعي (9.4 MB) — احصل عليها هنا',
   );
 
   List<String> get tips => switch (lang) {
@@ -205,9 +208,9 @@ class VkStrings {
   );
   String get packs => _pick('Extra packs', 'اضافی پیکس', 'الحزم الإضافية');
   String get packsSubtitle => _pick(
-    'AI pack downloads from GitHub; Media and Archive are built in',
-    'AI اور میڈیا پیکس جو آپ GitHub سے ڈاؤن لوڈ کر سکتے ہیں',
-    'حزم الذكاء الاصطناعي والوسائط التي يمكنك تنزيلها من GitHub',
+    'AI pack (9.4 MB) downloads on tap; Media and Archive are built in',
+    'AI پیک (9.4 MB) دبانے پر ڈاؤن لوڈ ہوتا ہے؛ میڈیا اور آرکائیو شامل ہیں',
+    'حزمة الذكاء الاصطناعي (9.4 MB) تُنزَّل عند الضغط؛ الوسائط والأرشيف مضمّنان',
   );
   String get customizeHome =>
       _pick('Customize Home', 'ہوم اپنی مرضی کا بنائیں', 'تخصيص الرئيسية');
@@ -239,14 +242,14 @@ class VkStrings {
   );
   String aboutBody(bool ads) => ads
       ? _pick(
-          '431 tools work fully on your phone (2 AI tools need a future pack). Your files are never uploaded. Internet is used by ads and by extra-pack downloads from GitHub when you tap Download; speech tools may use your phone maker’s speech service.',
-          '431 ٹولز مکمل طور پر آپ کے فون پر چلتے ہیں (2 AI ٹولز کے لیے مستقبل کا پیک چاہیے)۔ آپ کی فائلیں کبھی اپ لوڈ نہیں ہوتیں۔ انٹرنیٹ اشتہارات اور، جب آپ ڈاؤن لوڈ دبائیں، GitHub سے اضافی پیک ڈاؤن لوڈ استعمال کرتے ہیں؛ اسپیچ ٹولز فون بنانے والی کمپنی کی سروس استعمال کر سکتے ہیں۔',
-          'تعمل 431 أداة بالكامل على هاتفك (أداتا ذكاء اصطناعي تحتاجان حزمة مستقبلية). لا تُرفع ملفاتك أبدًا. تستخدم الإعلانات الإنترنت، وكذلك تنزيل الحزم الإضافية من GitHub عندما تضغط تنزيل؛ وقد تستخدم أدوات الكلام خدمة صانع هاتفك.',
+          '433 tools: 431 work fully on your phone now, and 2 AI tools work after the one-time AI pack download (9.4 MB). Your files are never uploaded. Internet is used by ads and by the AI pack download from its official model sources when you tap Download; speech tools may use your phone maker’s speech service.',
+          '433 ٹولز: 431 ابھی مکمل طور پر آپ کے فون پر چلتے ہیں، اور 2 AI ٹولز ایک بار AI پیک ڈاؤن لوڈ (9.4 MB) کے بعد چلتے ہیں۔ آپ کی فائلیں کبھی اپ لوڈ نہیں ہوتیں۔ انٹرنیٹ اشتہارات اور، جب آپ ڈاؤن لوڈ دبائیں، سرکاری ماڈل ذرائع سے AI پیک ڈاؤن لوڈ استعمال کرتے ہیں؛ اسپیچ ٹولز فون بنانے والی کمپنی کی سروس استعمال کر سکتے ہیں۔',
+          '433 أداة: 431 تعمل بالكامل على هاتفك الآن، وأداتا ذكاء اصطناعي تعملان بعد تنزيل حزمة الذكاء الاصطناعي مرة واحدة (9.4 MB). لا تُرفع ملفاتك أبدًا. تستخدم الإعلانات الإنترنت، وكذلك تنزيل حزمة الذكاء الاصطناعي من مصادر نماذجها الرسمية عندما تضغط تنزيل؛ وقد تستخدم أدوات الكلام خدمة صانع هاتفك.',
         )
       : _pick(
-          '431 tools work fully on your phone (2 AI tools need a future pack). Your files are never uploaded. This version has no ads; internet is used only when you download an extra pack from GitHub, and speech tools may use your phone maker’s speech service.',
-          '431 ٹولز مکمل طور پر آپ کے فون پر چلتے ہیں (2 AI ٹولز کے لیے مستقبل کا پیک چاہیے)۔ آپ کی فائلیں کبھی اپ لوڈ نہیں ہوتیں۔ اس ورژن میں اشتہارات نہیں؛ انٹرنیٹ صرف تب استعمال ہوتا ہے جب آپ GitHub سے اضافی پیک ڈاؤن لوڈ کریں، اور اسپیچ ٹولز فون بنانے والی کمپنی کی سروس استعمال کر سکتے ہیں۔',
-          'تعمل 431 أداة بالكامل على هاتفك (أداتا ذكاء اصطناعي تحتاجان حزمة مستقبلية). لا تُرفع ملفاتك أبدًا. هذا الإصدار بلا إعلانات؛ يُستخدم الإنترنت فقط عندما تنزّل حزمة إضافية من GitHub، وقد تستخدم أدوات الكلام خدمة صانع هاتفك.',
+          '433 tools: 431 work fully on your phone now, and 2 AI tools work after the one-time AI pack download (9.4 MB). Your files are never uploaded. This version has no ads; internet is used only when you download the AI pack from its official model sources, and speech tools may use your phone maker’s speech service.',
+          '433 ٹولز: 431 ابھی مکمل طور پر آپ کے فون پر چلتے ہیں، اور 2 AI ٹولز ایک بار AI پیک ڈاؤن لوڈ (9.4 MB) کے بعد چلتے ہیں۔ آپ کی فائلیں کبھی اپ لوڈ نہیں ہوتیں۔ اس ورژن میں اشتہارات نہیں؛ انٹرنیٹ صرف تب استعمال ہوتا ہے جب آپ AI پیک اس کے سرکاری ماڈل ذرائع سے ڈاؤن لوڈ کریں، اور اسپیچ ٹولز فون بنانے والی کمپنی کی سروس استعمال کر سکتے ہیں۔',
+          '433 أداة: 431 تعمل بالكامل على هاتفك الآن، وأداتا ذكاء اصطناعي تعملان بعد تنزيل حزمة الذكاء الاصطناعي مرة واحدة (9.4 MB). لا تُرفع ملفاتك أبدًا. هذا الإصدار بلا إعلانات؛ يُستخدم الإنترنت فقط عندما تنزّل حزمة الذكاء الاصطناعي من مصادر نماذجها الرسمية، وقد تستخدم أدوات الكلام خدمة صانع هاتفك.',
         );
   String get licences => _pick(
     'Open-source licences',
@@ -316,9 +319,9 @@ class VkStrings {
   // Packs
   String get packsTitle => packs;
   String get packsIntro => _pick(
-    'Extra packs download from the official Vorinkit GitHub releases, only when you tap Download, and every download is checked against its SHA-256 hash. Media and Archive tools are already built in; only the AI pack is a future download.',
-    'اضافی پیکس سرکاری Vorinkit GitHub ریلیزز سے صرف تب ڈاؤن لوڈ ہوتے ہیں جب آپ ڈاؤن لوڈ دبائیں، اور ہر ڈاؤن لوڈ اس کے SHA-256 ہیش سے جانچا جاتا ہے۔ پیک انسٹال کرنے سے اس کا ڈیٹا اس فون پر محفوظ ہوتا ہے — پیک انجن مستقبل کی ایپ اپڈیٹ میں آئیں گے، اس لیے پیک انسٹال ہونے پر بھی یہ ٹولز ابھی کام نہیں کرتے۔',
-    'تُنزَّل الحزم الإضافية من إصدارات Vorinkit الرسمية على GitHub فقط عندما تضغط تنزيل، ويُتحقق من كل تنزيل ببصمة SHA-256. تثبيت الحزمة يحفظ بياناتها على هذا الهاتف — محركات الحزم تأتي في تحديث مستقبلي للتطبيق، لذا لا تعمل هذه الأدوات بعد حتى مع تثبيت الحزمة.',
+    'The AI pack (9.4 MB, two on-device models) downloads from its official model sources only when you tap Download, and every file is checked against its SHA-256 hash before it installs. Media and Archive tools are already built in — nothing to download for them.',
+    'AI پیک (9.4 MB، فون پر چلنے والے دو ماڈلز) صرف تب اپنے سرکاری ماڈل ذرائع سے ڈاؤن لوڈ ہوتا ہے جب آپ ڈاؤن لوڈ دبائیں، اور ہر فائل انسٹال ہونے سے پہلے اس کے SHA-256 ہیش سے جانچی جاتی ہے۔ میڈیا اور آرکائیو ٹولز پہلے سے شامل ہیں — ان کے لیے کچھ ڈاؤن لوڈ نہیں کرنا۔',
+    'حزمة الذكاء الاصطناعي (9.4 MB، نموذجان على الجهاز) تُنزَّل من مصادر نماذجها الرسمية فقط عندما تضغط تنزيل، ويُتحقق من كل ملف ببصمة SHA-256 قبل تثبيته. أدوات الوسائط والأرشيف مضمّنة أصلًا — لا شيء لتنزيله لها.',
   );
   String get notAvailableYet =>
       _pick('Not available yet', 'ابھی دستیاب نہیں', 'غير متاح بعد');
@@ -333,13 +336,13 @@ class VkStrings {
   String packToolsCount(int n) =>
       _pick(n == 1 ? '1 tool' : '$n tools', '$n ٹولز', '$n أداة');
   String get toolsUnlocked =>
-      _pick('Tools it will unlock', 'جو ٹولز کھلیں گے', 'الأدوات التي ستفتحها');
+      _pick('Tools in this pack', 'اس پیک کے ٹولز', 'أدوات هذه الحزمة');
 
   String get aiPackName => _pick('AI pack', 'AI پیک', 'حزمة الذكاء الاصطناعي');
   String get aiPackBlurb => _pick(
-    'On-device AI models for background removal and real detail upscaling. Models run on the phone; photos are never uploaded.',
-    'پس منظر ہٹانے اور اصل تفصیل بڑھانے کے لیے فون پر چلنے والے AI ماڈلز۔ ماڈلز فون پر چلتے ہیں؛ تصاویر کبھی اپ لوڈ نہیں ہوتیں۔',
-    'نماذج ذكاء اصطناعي على الجهاز لإزالة الخلفية وتكبير التفاصيل الحقيقية. تعمل النماذج على الهاتف؛ لا تُرفع الصور أبدًا.',
+    'On-device AI models for background removal and real detail upscaling (9.4 MB download, once). Models run on the phone; photos are never uploaded.',
+    'پس منظر ہٹانے اور اصل تفصیل بڑھانے کے لیے فون پر چلنے والے AI ماڈلز (9.4 MB ڈاؤن لوڈ، ایک بار)۔ ماڈلز فون پر چلتے ہیں؛ تصاویر کبھی اپ لوڈ نہیں ہوتیں۔',
+    'نماذج ذكاء اصطناعي على الجهاز لإزالة الخلفية وتكبير التفاصيل الحقيقية (تنزيل 9.4 MB مرة واحدة). تعمل النماذج على الهاتف؛ لا تُرفع الصور أبدًا.',
   );
   String get mediaPackName => _pick('Media pack', 'میڈیا پیک', 'حزمة الوسائط');
   String get mediaPackBlurb => _pick(
@@ -350,18 +353,18 @@ class VkStrings {
   String get archivePackName =>
       _pick('Archive pack', 'آرکائیو پیک', 'حزمة الأرشيف');
   String get archivePackBlurb => _pick(
-    '7z extraction is being built into the app itself, so there is nothing to download for it. ZIP, TAR and GZIP extraction work now.',
-    '7z کھولنا ایپ کے اندر ہی بنایا جا رہا ہے، اس لیے اس کے لیے کچھ ڈاؤن لوڈ نہیں کرنا۔ ZIP، TAR اور GZIP کھولنا ابھی کام کرتا ہے۔',
-    'يُبنى استخراج 7z داخل التطبيق نفسه، فلا شيء لتنزيله له. استخراج ZIP وTAR وGZIP يعمل الآن.',
+    '7z extraction is built into the app itself, so there is nothing to download for it. ZIP, TAR and GZIP extraction work too.',
+    '7z کھولنا ایپ کے اندر شامل ہے، اس لیے اس کے لیے کچھ ڈاؤن لوڈ نہیں کرنا۔ ZIP، TAR اور GZIP کھولنا بھی کام کرتا ہے۔',
+    'استخراج 7z مضمّن في التطبيق نفسه، فلا شيء لتنزيله له. استخراج ZIP وTAR وGZIP يعمل أيضًا.',
   );
   String get includedInApp =>
       _pick('Included in app', 'ایپ میں شامل', 'مضمّن في التطبيق');
   String get packNotPublished =>
       _pick('Not published yet', 'ابھی شائع نہیں ہوا', 'لم يُنشر بعد');
   String get packNotPublishedNote => _pick(
-    'This pack is not on GitHub yet, so there is nothing to download today. No size is promised until it is published.',
-    'یہ پیک ابھی GitHub پر نہیں، اس لیے آج ڈاؤن لوڈ کرنے کو کچھ نہیں۔ شائع ہونے تک کوئی سائز وعدہ نہیں۔',
-    'هذه الحزمة ليست على GitHub بعد، فلا شيء لتنزيله اليوم. لا يُوعد بأي حجم حتى تُنشر.',
+    'This pack is not published yet, so there is nothing to download today. No size is promised until it is published.',
+    'یہ پیک ابھی شائع نہیں ہوا، اس لیے آج ڈاؤن لوڈ کرنے کو کچھ نہیں۔ شائع ہونے تک کوئی سائز وعدہ نہیں۔',
+    'هذه الحزمة لم تُنشر بعد، فلا شيء لتنزيله اليوم. لا يُوعد بأي حجم حتى تُنشر.',
   );
   String get packAvailable => _pick('Available', 'دستیاب', 'متاح');
   String get packInstalled => _pick('Installed', 'انسٹال شدہ', 'مثبّت');
@@ -372,9 +375,9 @@ class VkStrings {
   String get importPack =>
       _pick('Import pack file', 'پیک فائل درآمد کریں', 'استيراد ملف حزمة');
   String get importPackNote => _pick(
-    'Already downloaded a pack zip? Import it from your files instead.',
-    'پیک zip پہلے سے ڈاؤن لوڈ ہے؟ اسے اپنی فائلوں سے درآمد کریں۔',
-    'نزّلت ملف zip للحزمة من قبل؟ استورده من ملفاتك بدلًا من ذلك.',
+    'Already have the pack files? Import a zip containing the two AI model files (u2netp.onnx and realesr-general-x4v3.onnx) from your files instead — each model is hash-checked.',
+    'پیک فائلیں پہلے سے موجود ہیں؟ دو AI ماڈل فائلوں (u2netp.onnx اور realesr-general-x4v3.onnx) والی zip اپنی فائلوں سے درآمد کریں — ہر ماڈل ہیش سے جانچا جاتا ہے۔',
+    'لديك ملفات الحزمة من قبل؟ استورد ملف zip يحتوي على ملفي نموذج الذكاء الاصطناعي (u2netp.onnx وrealesr-general-x4v3.onnx) من ملفاتك — يُتحقق من بصمة كل نموذج.',
   );
   String get cancelDownload =>
       _pick('Cancel download', 'ڈاؤن لوڈ منسوخ کریں', 'إلغاء التنزيل');
@@ -386,9 +389,9 @@ class VkStrings {
   String get installingPack =>
       _pick('Installing…', 'انسٹال ہو رہا ہے…', 'جارٍ التثبيت…');
   String get checkingPacks => _pick(
-    'Checking GitHub for packs…',
-    'GitHub پر پیکس دیکھے جا رہے ہیں…',
-    'جارٍ التحقق من الحزم على GitHub…',
+    'Checking for packs…',
+    'پیکس دیکھے جا رہے ہیں…',
+    'جارٍ التحقق من الحزم…',
   );
   String get checkAgain => _pick('Check again', 'دوبارہ دیکھیں', 'تحقق مجددًا');
   String packVersionLabel(String v) =>
@@ -408,13 +411,20 @@ class VkStrings {
     'Vorinkit $v یا نیا چاہیے — پہلے ایپ اپڈیٹ کریں۔',
     'يحتاج Vorinkit $v أو أحدث — حدّث التطبيق أولًا.',
   );
-  String get packEnginesComing => _pick(
-    'Pack data is saved on this phone. The tools unlock when the pack engine arrives in a future app update — they do not work yet.',
-    'پیک ڈیٹا اس فون پر محفوظ ہے۔ ٹولز تب کھلیں گے جب پیک انجن مستقبل کی ایپ اپڈیٹ میں آئے گا — وہ ابھی کام نہیں کرتے۔',
-    'بيانات الحزمة محفوظة على هذا الهاتف. تُفتح الأدوات عندما يصل محرك الحزمة في تحديث مستقبلي — لا تعمل بعد.',
+  String get packReadyNote => _pick(
+    'Installed and ready — its tools run on this phone. Delete it any time to free the space.',
+    'انسٹال اور تیار ہے — اس کے ٹولز اس فون پر چلتے ہیں۔ جگہ خالی کرنے کے لیے کسی بھی وقت حذف کریں۔',
+    'مثبّتة وجاهزة — أدواتها تعمل على هذا الهاتف. احذفها في أي وقت لتحرير المساحة.',
   );
   String deletePackTitle(String name) =>
       _pick('Delete $name?', '$name حذف کریں؟', 'حذف $name؟');
+  String deletePackBodyWithSize(String size) => _pick(
+    'The downloaded pack ($size) will be deleted from this phone, freeing that space. You can download it again later.',
+    'ڈاؤن لوڈ شدہ پیک ($size) اس فون سے حذف ہو جائے گا اور اتنی جگہ خالی ہو جائے گی۔ آپ اسے بعد میں دوبارہ ڈاؤن لوڈ کر سکتے ہیں۔',
+    'ستُحذف الحزمة المنزّلة ($size) من هذا الهاتف، مما يحرر تلك المساحة. يمكنك تنزيلها مجددًا لاحقًا.',
+  );
+  String downloadPackWithSize(String size) =>
+      _pick('Download · $size', 'ڈاؤن لوڈ کریں · $size', 'تنزيل · $size');
   String get deletePackBody => _pick(
     'The downloaded pack data will be deleted from this phone. You can download it again later.',
     'ڈاؤن لوڈ شدہ پیک ڈیٹا اس فون سے حذف ہو جائے گا۔ آپ اسے بعد میں دوبارہ ڈاؤن لوڈ کر سکتے ہیں۔',
@@ -423,9 +433,9 @@ class VkStrings {
   String packDeleted(String name) =>
       _pick('$name deleted.', '$name حذف ہو گیا۔', 'حُذف $name.');
   String packInstalledDone(String name) => _pick(
-    '$name data installed. Its tools unlock in a future app update.',
-    '$name کا ڈیٹا انسٹال ہو گیا۔ اس کے ٹولز مستقبل کی ایپ اپڈیٹ میں کھلیں گے۔',
-    'ثُبّتت بيانات $name. تُفتح أدواتها في تحديث مستقبلي للتطبيق.',
+    '$name installed. Its tools are ready to use.',
+    '$name انسٹال ہو گیا۔ اس کے ٹولز استعمال کے لیے تیار ہیں۔',
+    'ثُبّتت $name. أدواتها جاهزة للاستخدام.',
   );
   String get unverifiedPackTitle => _pick(
     'Unverified pack file',
@@ -433,31 +443,31 @@ class VkStrings {
     'ملف حزمة غير موثّق',
   );
   String unverifiedPackBody(String name, String version) => _pick(
-    'Vorinkit has no known SHA-256 for $name $version, so this file\'s source cannot be verified. Only import packs you downloaded from the official Vorinkit GitHub releases.',
-    'Vorinkit کے پاس $name $version کا معلوم SHA-256 نہیں، اس لیے اس فائل کا ماخذ تصدیق نہیں ہو سکتا۔ صرف وہ پیکس درآمد کریں جو آپ نے سرکاری Vorinkit GitHub ریلیزز سے ڈاؤن لوڈ کیے ہوں۔',
-    'لا توجد لدى Vorinkit بصمة SHA-256 معروفة لـ $name $version، فلا يمكن التحقق من مصدر هذا الملف. استورد فقط الحزم التي نزّلتها من إصدارات Vorinkit الرسمية على GitHub.',
+    'Vorinkit has no known SHA-256 for $name $version, so this file\'s source cannot be verified. Only import packs you got from official sources.',
+    'Vorinkit کے پاس $name $version کا معلوم SHA-256 نہیں، اس لیے اس فائل کا ماخذ تصدیق نہیں ہو سکتا۔ صرف وہ پیکس درآمد کریں جو آپ نے سرکاری ذرائع سے لیے ہوں۔',
+    'لا توجد لدى Vorinkit بصمة SHA-256 معروفة لـ $name $version، فلا يمكن التحقق من مصدر هذا الملف. استورد فقط الحزم التي حصلت عليها من مصادر رسمية.',
   );
   String get importAnyway =>
       _pick('Import anyway', 'پھر بھی درآمد کریں', 'استيراد على أي حال');
   String get packErrorNotPublished => _pick(
-    'Packs are not published on GitHub yet, so there is nothing to download today.',
-    'پیکس ابھی GitHub پر شائع نہیں ہوئے، اس لیے آج ڈاؤن لوڈ کرنے کو کچھ نہیں۔',
-    'الحزم لم تُنشر على GitHub بعد، فلا شيء لتنزيله اليوم.',
+    'That pack is not published yet, so there is nothing to download today.',
+    'وہ پیک ابھی شائع نہیں ہوا، اس لیے آج ڈاؤن لوڈ کرنے کو کچھ نہیں۔',
+    'تلك الحزمة لم تُنشر بعد، فلا شيء لتنزيله اليوم.',
   );
   String get packErrorNetwork => _pick(
-    'Could not reach GitHub. Check your internet connection and try again.',
-    'GitHub تک رسائی نہیں ہوئی۔ اپنا انٹرنیٹ دیکھیں اور دوبارہ کوشش کریں۔',
-    'تعذّر الوصول إلى GitHub. تحقق من اتصالك بالإنترنت وحاول مجددًا.',
+    'Could not reach the download server. Check your internet connection and try again.',
+    'ڈاؤن لوڈ سرور تک رسائی نہیں ہوئی۔ اپنا انٹرنیٹ دیکھیں اور دوبارہ کوشش کریں۔',
+    'تعذّر الوصول إلى خادم التنزيل. تحقق من اتصالك بالإنترنت وحاول مجددًا.',
   );
   String packErrorHttp(int code) => _pick(
-    'GitHub returned HTTP $code. Try again later.',
-    'GitHub نے HTTP $code دیا۔ بعد میں دوبارہ کوشش کریں۔',
-    'أعاد GitHub الخطأ HTTP $code. حاول لاحقًا.',
+    'The download server returned HTTP $code. Try again later.',
+    'ڈاؤن لوڈ سرور نے HTTP $code دیا۔ بعد میں دوبارہ کوشش کریں۔',
+    'أعاد خادم التنزيل الخطأ HTTP $code. حاول لاحقًا.',
   );
   String get packErrorInvalidManifest => _pick(
-    'The pack list from GitHub could not be read, so nothing was downloaded.',
-    'GitHub سے پیک فہرست پڑھی نہیں جا سکی، اس لیے کچھ ڈاؤن لوڈ نہیں ہوا۔',
-    'تعذّرت قراءة قائمة الحزم من GitHub، فلم يُنزَّل شيء.',
+    'The pack list could not be read, so nothing was downloaded.',
+    'پیک فہرست پڑھی نہیں جا سکی، اس لیے کچھ ڈاؤن لوڈ نہیں ہوا۔',
+    'تعذّرت قراءة قائمة الحزم، فلم يُنزَّل شيء.',
   );
   String get packErrorHashMismatch => _pick(
     'The file failed its SHA-256 check, so it was not installed. It may be damaged or changed.',
@@ -501,33 +511,33 @@ class VkStrings {
 
   // Onboarding / splash
   String get splashTagline => _pick(
-    '431 tools. On your phone.',
-    '431 ٹولز۔ آپ کے فون پر۔',
-    '431 أداة. على هاتفك.',
+    '433 tools. On your phone.',
+    '433 ٹولز۔ آپ کے فون پر۔',
+    '433 أداة. على هاتفك.',
   );
 
   /// (title, body) per onboarding page.
   List<(String, String)> onboardingPages(bool ads) => [
     (
-      _pick('431 tools, one app', '431 ٹولز، ایک ایپ', '431 أداة، تطبيق واحد'),
+      _pick('433 tools, one app', '433 ٹولز، ایک ایپ', '433 أداة، تطبيق واحد'),
       _pick(
-        'PDF, image, audio, QR, OCR, security, converters and more — everything runs on your phone, nothing is uploaded.',
-        'PDF، تصویر، آڈیو، QR، OCR، سیکیورٹی، کنورٹرز اور بہت کچھ — سب آپ کے فون پر چلتا ہے، کچھ اپ لوڈ نہیں ہوتا۔',
-        'PDF وصور وصوت وQR وOCR وأمان ومحوّلات والمزيد — كل شيء يعمل على هاتفك، ولا يُرفع شيء.',
+        'PDF, image, audio, QR, OCR, security, converters and more — everything runs on your phone, nothing is uploaded. 2 AI tools need the one-time AI pack download (9.4 MB) first.',
+        'PDF، تصویر، آڈیو، QR، OCR، سیکیورٹی، کنورٹرز اور بہت کچھ — سب آپ کے فون پر چلتا ہے، کچھ اپ لوڈ نہیں ہوتا۔ 2 AI ٹولز کے لیے پہلے ایک بار AI پیک ڈاؤن لوڈ (9.4 MB) چاہیے۔',
+        'PDF وصور وصوت وQR وOCR وأمان ومحوّلات والمزيد — كل شيء يعمل على هاتفك، ولا يُرفع شيء. أداتا ذكاء اصطناعي تحتاجان أولًا تنزيل حزمة الذكاء الاصطناعي مرة واحدة (9.4 MB).',
       ),
     ),
     (
       _pick('Private by design', 'ڈیزائن سے نجی', 'خاص بالتصميم'),
       ads
           ? _pick(
-              'Your files never leave the phone. Internet is used by small banner ads and by extra-pack downloads from GitHub when you tap Download — and the speech tools use your phone maker\'s speech service.',
-              'آپ کی فائلیں فون سے باہر نہیں جاتیں۔ انٹرنیٹ چھوٹے بینر اشتہارات اور، جب آپ ڈاؤن لوڈ دبائیں، GitHub سے اضافی پیک ڈاؤن لوڈ استعمال کرتے ہیں — اور اسپیچ ٹولز فون بنانے والی کمپنی کی سروس استعمال کرتے ہیں۔',
-              'ملفاتك لا تغادر الهاتف أبدًا. تستخدم إعلانات البانر الصغيرة الإنترنت، وكذلك تنزيل الحزم الإضافية من GitHub عندما تضغط تنزيل — وتستخدم أدوات الكلام خدمة صانع هاتفك.',
+              'Your files never leave the phone. Internet is used by small banner ads and by the AI pack download from its official model sources when you tap Download — and the speech tools use your phone maker\'s speech service.',
+              'آپ کی فائلیں فون سے باہر نہیں جاتیں۔ انٹرنیٹ چھوٹے بینر اشتہارات اور، جب آپ ڈاؤن لوڈ دبائیں، سرکاری ماڈل ذرائع سے AI پیک ڈاؤن لوڈ استعمال کرتے ہیں — اور اسپیچ ٹولز فون بنانے والی کمپنی کی سروس استعمال کرتے ہیں۔',
+              'ملفاتك لا تغادر الهاتف أبدًا. تستخدم إعلانات البانر الصغيرة الإنترنت، وكذلك تنزيل حزمة الذكاء الاصطناعي من مصادر نماذجها الرسمية عندما تضغط تنزيل — وتستخدم أدوات الكلام خدمة صانع هاتفك.',
             )
           : _pick(
-              'This version has no ads. Internet is used only when you download an extra pack from GitHub, and the speech tools can use your phone maker\'s speech service.',
-              'اس ورژن میں اشتہارات نہیں۔ انٹرنیٹ صرف تب استعمال ہوتا ہے جب آپ GitHub سے اضافی پیک ڈاؤن لوڈ کریں، اور اسپیچ ٹولز فون بنانے والی کمپنی کی سروس استعمال کر سکتے ہیں۔',
-              'هذا الإصدار بلا إعلانات. يُستخدم الإنترنت فقط عندما تنزّل حزمة إضافية من GitHub، وقد تستخدم أدوات الكلام خدمة صانع هاتفك.',
+              'This version has no ads. Internet is used only when you download the AI pack from its official model sources, and the speech tools can use your phone maker\'s speech service.',
+              'اس ورژن میں اشتہارات نہیں۔ انٹرنیٹ صرف تب استعمال ہوتا ہے جب آپ AI پیک اس کے سرکاری ماڈل ذرائع سے ڈاؤن لوڈ کریں، اور اسپیچ ٹولز فون بنانے والی کمپنی کی سروس استعمال کر سکتے ہیں۔',
+              'هذا الإصدار بلا إعلانات. يُستخدم الإنترنت فقط عندما تنزّل حزمة الذكاء الاصطناعي من مصادر نماذجها الرسمية، وقد تستخدم أدوات الكلام خدمة صانع هاتفك.',
             ),
     ),
     (
@@ -537,9 +547,9 @@ class VkStrings {
         'مصمم للاستخدام اليومي',
       ),
       _pick(
-        'Star your favorites, pick up from recents and history, and share or save every result. 39 extra tools need a future pack and say so honestly.',
-        'پسندیدہ پر ستارہ لگائیں، حالیہ اور ہسٹری سے جاری رکھیں، اور ہر نتیجہ شیئر یا محفوظ کریں۔ 39 اضافی ٹولز کے لیے مستقبل کا پیک چاہیے اور وہ ایمانداری سے بتاتے ہیں۔',
-        'ضع نجمة على المفضلة، وتابع من الأخيرة والسجل، وشارك أو احفظ كل نتيجة. 39 أداة إضافية تحتاج حزمة مستقبلية وتقول ذلك بصدق.',
+        'Star your favorites, pick up from recents and history, and share or save every result. 433 tools in all: 2 AI tools need the AI pack download (9.4 MB, once); the rest work right away.',
+        'پسندیدہ پر ستارہ لگائیں، حالیہ اور ہسٹری سے جاری رکھیں، اور ہر نتیجہ شیئر یا محفوظ کریں۔ کل 433 ٹولز: 2 AI ٹولز کے لیے AI پیک ڈاؤن لوڈ (9.4 MB، ایک بار) چاہیے؛ باقی فوراً چلتے ہیں۔',
+        'ضع نجمة على المفضلة، وتابع من الأخيرة والسجل، وشارك أو احفظ كل نتيجة. 433 أداة في المجموع: أداتا ذكاء اصطناعي تحتاجان تنزيل حزمة الذكاء الاصطناعي (9.4 MB مرة واحدة)؛ والباقي يعمل فورًا.',
       ),
     ),
   ];

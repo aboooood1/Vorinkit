@@ -11,15 +11,18 @@ exceptions: speech tools may use your phone maker's speech service
 the store build shows small banner ads.
 
 Honestly: 431 of the 433 tools work fully in this build. The other 2
-(AI background removal and AI upscaling) need a future model pack; the
-app says so plainly instead of faking a result. 7z extraction
+(AI background removal with U2-Net/u2netp, Apache-2.0, and AI upscaling
+with Real-ESRGAN general-x4v3, BSD-3-Clause) work after a one-time
+9.4 MB model-pack download from the models' official sources, verified
+by SHA-256 and run on-device with ONNX Runtime (MIT); the app says so
+plainly instead of faking a result. 7z extraction
 (LZMA/LZMA2/Copy, pure Dart) is built in. Video/audio converting and
 editing use Android's built-in codecs (MediaCodec) plus the bundled
 LAME 3.100 MP3 encoder (LGPL-2.0+, separate .so, source offer in
 About/licences); a few formats depend on the phone (HEVC encode,
 WebM, AVI) and fail with a plain message where unsupported.
 
-## Features (1.3.0)
+## Features (1.4.0)
 
 - Home-screen widget and app shortcuts (Search, Scan QR, Remove EXIF,
   Compress image); share images/PDFs/text into Vorinkit from other apps

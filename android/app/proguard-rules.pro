@@ -15,3 +15,6 @@
 # Mp3Encoder JNI: native method name is bound to the Kotlin class/method
 # name (Java_com_vorinkit_vorinkit_Mp3Encoder_nativeEncode) — do not rename.
 -keep class com.vorinkit.vorinkit.Mp3Encoder { *; }
+# ONNX Runtime (AiEngine): JNI-bound classes must keep their names.
+-keep class ai.onnxruntime.** { *; }
+-dontwarn ai.onnxruntime.**

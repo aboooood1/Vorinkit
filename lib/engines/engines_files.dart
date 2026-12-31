@@ -39,14 +39,13 @@ import 'package:pdfrx/pdfrx.dart' as px;
 import 'package:xml/xml.dart' as xmlpkg;
 
 import '../core/types.dart';
+import 'ai_engine.dart';
 import 'sevenz.dart';
 
-/// Tools that honestly cannot run in the base build. Their handlers throw a
-/// plain-language [ToolError] instead of faking a result.
-const Set<String> filePackTools = {
-  'remove_image_background_ai_pack', // needs an on-device segmentation model
-  'upscale_image_ai_pack', // needs an on-device super-resolution model
-};
+/// Tools that honestly cannot run in the base build. Empty: the AI tools
+/// run once the user downloads the AI model pack (tool screen gates them
+/// via isAiPackTool), everything else is built in.
+const Set<String> filePackTools = {};
 
 /// Extra text fields the UI should show per tool, as 'key:Label'.
 const Map<String, List<String>> fileFields = {
@@ -382,10 +381,6 @@ Future<ToolResult> _outFile(
     bigLabel: bigLabel,
   );
 }
-
-ToolResult _packError(String what) => throw ToolError(
-  'This needs the $what pack, which is not in this build yet.',
-);
 
 // ---------------------------------------------------------------------------
 // Image decode / encode
@@ -3524,9 +3519,32 @@ Map<String, ToolHandler> _imageHandlers() => {
     }
     return out;
   }),
-  'remove_image_background_ai_pack': (i, prog) async =>
-      _packError('AI background remover'),
-  'upscale_image_ai_pack': (i, prog) async => _packError('AI upscaler'),
+  'remove_image_background_ai_pack': (i, prog) async {
+    final image = await _loadImage(i.file);
+    final result = await AiEngine().removeBackground(image, onProgress: prog);
+    final out = await _outFile(
+      i,
+      '${stemOf(i.file.path)}-no-background.png',
+      result.pngBytes,
+      imageBytes: result.pngBytes,
+      note: result.note,
+    );
+    prog(1);
+    return out;
+  },
+  'upscale_image_ai_pack': (i, prog) async {
+    final image = await _loadImage(i.file);
+    final result = await AiEngine().upscale(image, onProgress: prog);
+    final out = await _outFile(
+      i,
+      '${stemOf(i.file.path)}-upscaled-4x.png',
+      result.pngBytes,
+      imageBytes: result.pngBytes,
+      note: result.note,
+    );
+    prog(1);
+    return out;
+  },
   'denoise_image': _imageTool('denoised', 'jpg', (image, i) async {
     var out = img.gaussianBlur(
       image.clone(),

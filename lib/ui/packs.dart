@@ -8,18 +8,18 @@ import '../core/i18n.dart';
 import '../core/pack_manager.dart';
 import '../core/registry_data.dart';
 import '../core/store.dart';
-import '../core/types.dart' show fmtBytes;
 import '../engines/engines_files.dart' show filePackTools;
 import 'theme.dart';
 
-/// The future packs, derived from the engines' own pack sets so this
-/// screen can never drift from what the tools actually require.
+/// The packs, derived from the engines' own pack sets so this screen
+/// can never drift from what the tools actually require. The AI pack
+/// is downloadable (9.4 MB of on-device models).
 /// Media tools are built in since 1.3.0 (Android codecs + LAME MP3);
 /// the explicit list drives the "Included" card only.
 const Set<String> kAiPackIds = {
   'remove_image_background_ai_pack',
   'upscale_image_ai_pack',
-};
+}; // == kAiPackToolIds in pack_manager.dart
 const Set<String> kArchivePackIds = {'extract_7z'};
 const Set<String> kMediaPackIds = {
   'mp3_to_wav',
@@ -111,12 +111,13 @@ final List<_PackDef> _knownPacks = [
   ),
 ];
 
-/// Pack manager screen. Both flavors download directly from the official
-/// GitHub releases when the user taps Download; manual zip import is an
-/// extra option. Until the packs are published the manifest 404s and
-/// every downloadable pack honestly shows "Not published yet" — no fake
-/// download, no invented sizes. Installing a pack saves its data only;
-/// the engines (and therefore the tools) arrive in a future app update.
+/// Pack manager screen. Both flavors download directly from the packs'
+/// official sources when the user taps Download; manual zip import
+/// (including a zip of the two AI model files) is an extra option. The
+/// AI pack entry is embedded in the app ([kAiPackInfo]) as well as
+/// listed in the online manifest, so its card always shows the real
+/// download (9.4 MB) with progress/cancel, installed state + size,
+/// delete-with-confirm, and update checks against the manifest.
 class PacksPage extends StatefulWidget {
   final Store store;
 
@@ -284,9 +285,13 @@ class _PacksPageState extends State<PacksPage> {
       final manager = await _ensureManager();
       final file = File(path);
       // Verify against the online manifest hash when we have one.
+      // Multi-file packs (AI) verify per model file instead, so no
+      // whole-zip hash is expected for them.
       String? expectedSha;
       for (final info in _manifest ?? const <PackInfo>[]) {
-        if (info.id == def.id) expectedSha = info.sha256;
+        if (info.id == def.id && !info.isMultiFile) {
+          expectedSha = info.sha256;
+        }
       }
       final inspection = await manager.inspectImport(
         file,
@@ -345,10 +350,13 @@ class _PacksPageState extends State<PacksPage> {
 
   Future<void> _delete(_PackDef def) async {
     final s = _s;
+    final installed = _installed[def.id];
     final ok = await confirmDestructive(
       context,
       title: s.deletePackTitle(def.name(s)),
-      body: s.deletePackBody,
+      body: installed != null
+          ? s.deletePackBodyWithSize(formatPackSize(installed.size))
+          : s.deletePackBody,
       cancelLabel: s.cancel,
       confirmLabel: s.delete,
     );
@@ -549,6 +557,9 @@ class _PacksPageState extends State<PacksPage> {
     for (final p in _manifest ?? const <PackInfo>[]) {
       if (p.id == def.id) info = p;
     }
+    // The AI pack is embedded in the app, so it stays downloadable
+    // (real size/hashes) even if the online manifest cannot be fetched.
+    info ??= def.id == kAiPackId ? kAiPackInfo : null;
     final installed = _installed[def.id];
     final busy = _busyPackId == def.id;
     final notPublished =
@@ -585,9 +596,9 @@ class _PacksPageState extends State<PacksPage> {
       stateLabel = s.notAvailableYet;
     }
 
-    final sizeLabel = info != null && info.size > 0
-        ? fmtBytes(info.size)
-        : (installed != null ? fmtBytes(installed.size) : s.sizeTbd);
+    final sizeLabel = info != null && info.totalSize > 0
+        ? formatPackSize(info.totalSize)
+        : (installed != null ? formatPackSize(installed.size) : s.sizeTbd);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
@@ -671,12 +682,15 @@ class _PacksPageState extends State<PacksPage> {
           if (installed != null) ...[
             const SizedBox(height: 8),
             Text(
-              s.packInstalledLabel(installed.version, fmtBytes(installed.size)),
+              s.packInstalledLabel(
+                installed.version,
+                formatPackSize(installed.size),
+              ),
               style: TextStyle(color: context.vkMuted, height: 1.4),
             ),
             const SizedBox(height: 4),
             Text(
-              s.packEnginesComing,
+              s.packReadyNote,
               style: TextStyle(color: context.vkMuted, height: 1.4),
             ),
           ],
@@ -764,7 +778,13 @@ class _PacksPageState extends State<PacksPage> {
                         : () => _download(info!, def.name(s)),
                     icon: const Icon(LucideIcons.download, size: 18),
                     label: Text(
-                      updateAvailable ? s.updatePack : s.downloadPack,
+                      updateAvailable
+                          ? s.updatePack
+                          : info.totalSize > 0
+                          ? s.downloadPackWithSize(
+                              formatPackSize(info.totalSize),
+                            )
+                          : s.downloadPack,
                     ),
                   ),
                 if (!busy)

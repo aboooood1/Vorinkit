@@ -107,11 +107,13 @@ void main() {
     PackFetch fetch, {
     String appVersion = '1.1.2',
     Map<String, String> knownSha256 = const {},
+    Map<String, PackInfo>? knownMultiFilePacks,
   }) => PackManager(
     supportDir: supportDir,
     fetch: fetch,
     appVersion: appVersion,
     knownSha256: knownSha256,
+    knownMultiFilePacks: knownMultiFilePacks ?? kKnownMultiFilePacks,
   );
 
   group('manifest parsing', () {
@@ -483,6 +485,471 @@ void main() {
       expect(compareVersions('1.2', '1.2.0'), 0);
       expect(compareVersions('1.1.2+11', '1.1.2'), 0);
       expect(compareVersions('2.0.0', '10.0.0'), lessThan(0));
+    });
+  });
+
+  group('multi-file AI pack', () {
+    // Small stand-ins for the real models, with the real file names.
+    final modelA = List<int>.generate(120, (i) => i % 251);
+    final modelB = List<int>.generate(90, (i) => (i * 7) % 251);
+
+    PackInfo fakeAi({String version = '1.0.0'}) => PackInfo(
+      id: 'ai',
+      name: 'AI pack',
+      version: version,
+      url: '',
+      sha256: '',
+      size: modelA.length + modelB.length,
+      minAppVersion: '1.0.0',
+      tools: kAiPackToolIds,
+      files: [
+        PackFileInfo(
+          name: kAiBackgroundModelFile,
+          url: 'https://example.com/models/$kAiBackgroundModelFile',
+          sha256: shaOf(modelA),
+          size: modelA.length,
+        ),
+        PackFileInfo(
+          name: kAiUpscaleModelFile,
+          url: 'https://example.com/models/$kAiUpscaleModelFile',
+          sha256: shaOf(modelB),
+          size: modelB.length,
+        ),
+      ],
+    );
+
+    Map<String, dynamic> aiManifestJson({String version = '1.0.0'}) => {
+      'packs': [
+        {
+          'id': 'ai',
+          'name': 'AI pack',
+          'version': version,
+          'minAppVersion': '1.0.0',
+          'tools': kAiPackToolIds,
+          'files': [
+            {
+              'name': kAiBackgroundModelFile,
+              'url': 'https://example.com/models/$kAiBackgroundModelFile',
+              'sha256': shaOf(modelA),
+              'size': modelA.length,
+            },
+            {
+              'name': kAiUpscaleModelFile,
+              'url': 'https://example.com/models/$kAiUpscaleModelFile',
+              'sha256': shaOf(modelB),
+              'size': modelB.length,
+            },
+          ],
+          'size': modelA.length + modelB.length,
+        },
+      ],
+    };
+
+    FakeFetch aiFetch({List<int>? bOverride, int bStatus = 200}) => FakeFetch({
+      'packs.json': (200, utf8.encode(jsonEncode(aiManifestJson()))),
+      kAiBackgroundModelFile: (200, modelA),
+      kAiUpscaleModelFile: (bStatus, bOverride ?? modelB),
+    });
+
+    PackManager aiManager(PackFetch fetch) => managerWith(
+      fetch,
+      appVersion: '1.4.0',
+      knownMultiFilePacks: {'ai': fakeAi()},
+    );
+
+    test('embedded AI entry matches packs/packs.json exactly', () async {
+      final text = await File('packs/packs.json').readAsString();
+      final packs = PackManager.parseManifest(text);
+      expect(packs, hasLength(1));
+      final ai = packs.single;
+      expect(ai.id, kAiPackId);
+      expect(ai.version, kAiPackInfo.version);
+      expect(ai.minAppVersion, '1.4.0');
+      expect(ai.tools, kAiPackToolIds);
+      expect(ai.isMultiFile, isTrue);
+      expect(ai.totalSize, kAiPackTotalSize);
+      expect(formatPackSize(ai.totalSize), '9.4 MB');
+      for (var i = 0; i < ai.files.length; i++) {
+        expect(ai.files[i].name, kAiPackFiles[i].name);
+        expect(ai.files[i].url, kAiPackFiles[i].url);
+        expect(ai.files[i].sha256, kAiPackFiles[i].sha256);
+        expect(ai.files[i].size, kAiPackFiles[i].size);
+        expect(
+          kKnownPackFileSha256[kAiPackId]![ai.files[i].name],
+          ai.files[i].sha256,
+        );
+      }
+    });
+
+    test('multi-file manifest parse + rejections', () {
+      final packs = PackManager.parseManifest(jsonEncode(aiManifestJson()));
+      expect(packs.single.isMultiFile, isTrue);
+      expect(packs.single.totalSize, modelA.length + modelB.length);
+      expect(packs.single.url, isEmpty);
+
+      Map<String, dynamic> mutated(void Function(Map<String, dynamic>) f) {
+        final j = aiManifestJson();
+        f((j['packs'] as List).first as Map<String, dynamic>);
+        return j;
+      }
+
+      final bad = <Map<String, dynamic>>[
+        mutated((e) => e['url'] = 'https://example.com/ai.zip'),
+        mutated((e) => e['files'] = const []),
+        mutated((e) => e['size'] = 1),
+        mutated((e) => (e['files'] as List).add((e['files'] as List).first)),
+        mutated((e) => ((e['files'] as List).first as Map)['sha256'] = 'xyz'),
+        mutated(
+          (e) => ((e['files'] as List).first as Map)['name'] = '../evil.onnx',
+        ),
+        mutated(
+          (e) => ((e['files'] as List).first as Map)['url'] =
+              'http://example.com/x.onnx',
+        ),
+        mutated((e) => ((e['files'] as List).first as Map)['size'] = 0),
+      ];
+      for (final j in bad) {
+        expect(
+          () => PackManager.parseManifest(jsonEncode(j)),
+          throwsA(
+            isA<PackException>().having(
+              (e) => e.kind,
+              'kind',
+              PackErrorKind.invalidManifest,
+            ),
+          ),
+        );
+      }
+    });
+
+    test('download both files, verify, install, query, delete', () async {
+      final fake = aiFetch();
+      final manager = aiManager(fake.call);
+      final manifest = await manager.fetchManifest();
+      final progress = <(int, int?)>[];
+      final installed = await manager.downloadAndInstall(
+        manifest.single,
+        onProgress: (received, total) => progress.add((received, total)),
+      );
+
+      expect(installed.id, 'ai');
+      expect(installed.size, modelA.length + modelB.length);
+      expect(installed.files, hasLength(2));
+      expect(installed.files.first.sha256, shaOf(modelA));
+      expect(progress.last.$1, modelA.length + modelB.length);
+      expect(progress.last.$2, modelA.length + modelB.length);
+      // Sequential: model A requested before model B.
+      final urls = fake.requests.map((u) => u.toString()).toList();
+      expect(
+        urls.indexWhere((u) => u.endsWith(kAiBackgroundModelFile)),
+        lessThan(urls.indexWhere((u) => u.endsWith(kAiUpscaleModelFile))),
+      );
+
+      // Files at pack root + generated manifest.json.
+      expect(
+        await File('${supportDir.path}/packs/ai/$kAiBackgroundModelFile')
+            .readAsBytes(),
+        modelA,
+      );
+      expect(
+        await File('${supportDir.path}/packs/ai/$kAiUpscaleModelFile')
+            .readAsBytes(),
+        modelB,
+      );
+      expect(
+        await File('${supportDir.path}/packs/ai/manifest.json').exists(),
+        isTrue,
+      );
+
+      // Registry records files + hashes.
+      final registry = jsonDecode(
+        await File('${supportDir.path}/packs/installed.json').readAsString(),
+      ) as Map<String, dynamic>;
+      final entry = (registry['packs'] as List).single as Map<String, dynamic>;
+      final regFiles = entry['files'] as List;
+      expect(regFiles, hasLength(2));
+      expect((regFiles.first as Map)['name'], kAiBackgroundModelFile);
+      expect((regFiles.first as Map)['sha256'], shaOf(modelA));
+
+      // Engines API.
+      expect(await manager.isPackInstalled('ai'), isTrue);
+      expect(await manager.isPackInstalled('media'), isFalse);
+      final file = await manager.installedPackFile(
+        'ai',
+        kAiBackgroundModelFile,
+        verifyHash: true,
+      );
+      expect(file, isNotNull);
+      expect(
+        await manager.installedPackFilePath('ai', kAiUpscaleModelFile),
+        endsWith('/packs/ai/$kAiUpscaleModelFile'),
+      );
+      expect(await manager.installedPackFile('ai', 'nope.onnx'), isNull);
+      expect(
+        await manager.installedPackFile('ai', '../installed.json'),
+        isNull,
+      );
+
+      // Update check: same version no update, newer manifest yes.
+      expect(PackManager.isUpdateAvailable(fakeAi(), installed), isFalse);
+      expect(
+        PackManager.isUpdateAvailable(fakeAi(version: '1.1.0'), installed),
+        isTrue,
+      );
+
+      expect(await manager.deletePack('ai'), isTrue);
+      expect(await manager.isPackInstalled('ai'), isFalse);
+      expect(
+        await manager.installedPackFile('ai', kAiBackgroundModelFile),
+        isNull,
+      );
+    });
+
+    test('tampered second file rejects whole pack, no partial', () async {
+      final tamperedB = [...modelB];
+      tamperedB[0] ^= 0xFF;
+      final manager = aiManager(aiFetch(bOverride: tamperedB).call);
+      final manifest = await manager.fetchManifest();
+      await expectLater(
+        manager.downloadAndInstall(manifest.single),
+        throwsA(
+          isA<PackException>().having(
+            (e) => e.kind,
+            'kind',
+            PackErrorKind.hashMismatch,
+          ),
+        ),
+      );
+      expect(await manager.installedPacks(), isEmpty);
+      expect(await Directory('${supportDir.path}/packs/ai').exists(), isFalse);
+      final leftovers = await Directory('${supportDir.path}/packs')
+          .list()
+          .toList();
+      expect(leftovers.where((e) => e.path.contains('.staging')), isEmpty);
+    });
+
+    test('failed update keeps the working older copy', () async {
+      final good = aiManager(aiFetch().call);
+      await good.downloadAndInstall(fakeAi());
+      final tamperedB = [...modelB];
+      tamperedB[1] ^= 0xFF;
+      final bad = aiManager(aiFetch(bOverride: tamperedB).call);
+      await expectLater(
+        bad.downloadAndInstall(fakeAi(version: '1.1.0')),
+        throwsA(isA<PackException>()),
+      );
+      final installed = await good.installedPack('ai');
+      expect(installed!.version, '1.0.0');
+      expect(
+        await File('${supportDir.path}/packs/ai/$kAiUpscaleModelFile')
+            .readAsBytes(),
+        modelB,
+      );
+    });
+
+    test('404 on second file is notPublished, nothing installed', () async {
+      final manager = aiManager(aiFetch(bStatus: 404).call);
+      await expectLater(
+        manager.downloadAndInstall(fakeAi()),
+        throwsA(
+          isA<PackException>().having(
+            (e) => e.kind,
+            'kind',
+            PackErrorKind.notPublished,
+          ),
+        ),
+      );
+      expect(await manager.installedPacks(), isEmpty);
+      expect(await Directory('${supportDir.path}/packs/ai').exists(), isFalse);
+    });
+
+    test('cancel mid-download installs nothing', () async {
+      final token = PackCancelToken();
+      Future<PackFetchResult> fetch(
+        Uri uri, {
+        PackCancelToken? cancelToken,
+      }) async {
+        if (uri.toString().endsWith(kAiBackgroundModelFile)) {
+          return PackFetchResult(
+            statusCode: 200,
+            contentLength: modelA.length,
+            body: Stream.value(modelA),
+          );
+        }
+        Stream<List<int>> body() async* {
+          yield modelB.sublist(0, 10);
+          token.cancel();
+          yield modelB.sublist(10);
+        }
+
+        return PackFetchResult(
+          statusCode: 200,
+          contentLength: modelB.length,
+          body: body(),
+        );
+      }
+
+      final manager = aiManager(fetch);
+      await expectLater(
+        manager.downloadAndInstall(fakeAi(), cancelToken: token),
+        throwsA(
+          isA<PackException>().having(
+            (e) => e.kind,
+            'kind',
+            PackErrorKind.cancelled,
+          ),
+        ),
+      );
+      expect(await manager.installedPacks(), isEmpty);
+      expect(await Directory('${supportDir.path}/packs/ai').exists(), isFalse);
+    });
+
+    group('manual model-zip import', () {
+      List<int> modelZip({
+        Map<String, List<int>>? files,
+        bool withManifest = false,
+        String prefix = '',
+      }) {
+        final archive = arc.Archive();
+        if (withManifest) {
+          final manifest = utf8.encode(
+            jsonEncode({
+              'id': 'ai',
+              'name': 'AI pack',
+              'version': '1.0.0',
+              'minAppVersion': '1.0.0',
+              'tools': kAiPackToolIds,
+            }),
+          );
+          archive.addFile(
+            arc.ArchiveFile(
+              '${prefix}manifest.json',
+              manifest.length,
+              manifest,
+            ),
+          );
+        }
+        (files ?? {kAiBackgroundModelFile: modelA, kAiUpscaleModelFile: modelB})
+            .forEach((name, bytes) {
+              archive.addFile(
+                arc.ArchiveFile('$prefix$name', bytes.length, bytes),
+              );
+            });
+        return arc.ZipEncoder().encode(archive);
+      }
+
+      Future<File> writeZip(List<int> bytes, String name) async {
+        final file = File('${tempDir.path}/$name');
+        await file.writeAsBytes(bytes);
+        return file;
+      }
+
+      test('zip with the two models (no manifest) installs verified', () async {
+        final file = await writeZip(modelZip(), 'models.zip');
+        final manager = aiManager(FakeFetch({}).call);
+        final inspection = await manager.inspectImport(file);
+        expect(inspection.isModelZip, isTrue);
+        expect(inspection.verified, isTrue);
+        expect(inspection.manifest.id, 'ai');
+        final installed = await manager.importZipFile(file);
+        expect(installed.files, hasLength(2));
+        expect(
+          await File('${supportDir.path}/packs/ai/$kAiBackgroundModelFile')
+              .readAsBytes(),
+          modelA,
+        );
+        expect(await manager.isPackInstalled('ai'), isTrue);
+      });
+
+      test('zip with folder + manifest.json also installs', () async {
+        final file = await writeZip(
+          modelZip(withManifest: true, prefix: 'ai-pack/'),
+          'models2.zip',
+        );
+        final manager = aiManager(FakeFetch({}).call);
+        final installed = await manager.importZipFile(file);
+        expect(installed.version, '1.0.0');
+        expect(
+          await File('${supportDir.path}/packs/ai/$kAiUpscaleModelFile')
+              .exists(),
+          isTrue,
+        );
+      });
+
+      test('tampered model zip rejected even if confirmed', () async {
+        final tampered = [...modelB];
+        tampered[0] ^= 0xFF;
+        final file = await writeZip(
+          modelZip(
+            files: {
+              kAiBackgroundModelFile: modelA,
+              kAiUpscaleModelFile: tampered,
+            },
+          ),
+          'tampered.zip',
+        );
+        final manager = aiManager(FakeFetch({}).call);
+        await expectLater(
+          manager.inspectImport(file),
+          throwsA(
+            isA<PackException>().having(
+              (e) => e.kind,
+              'kind',
+              PackErrorKind.hashMismatch,
+            ),
+          ),
+        );
+        await expectLater(
+          manager.importZipFile(file, allowUnverified: true),
+          throwsA(
+            isA<PackException>().having(
+              (e) => e.kind,
+              'kind',
+              PackErrorKind.hashMismatch,
+            ),
+          ),
+        );
+        expect(await manager.installedPacks(), isEmpty);
+      });
+
+      test('incomplete / extra-file model zips are rejected', () async {
+        final manager = aiManager(FakeFetch({}).call);
+        final incomplete = await writeZip(
+          modelZip(files: {kAiBackgroundModelFile: modelA}),
+          'incomplete.zip',
+        );
+        await expectLater(
+          manager.importZipFile(incomplete, allowUnverified: true),
+          throwsA(
+            isA<PackException>().having(
+              (e) => e.kind,
+              'kind',
+              PackErrorKind.invalidPack,
+            ),
+          ),
+        );
+        final extra = await writeZip(
+          modelZip(
+            files: {
+              kAiBackgroundModelFile: modelA,
+              kAiUpscaleModelFile: modelB,
+              'evil.sh': [1, 2, 3],
+            },
+          ),
+          'extra.zip',
+        );
+        await expectLater(
+          manager.importZipFile(extra, allowUnverified: true),
+          throwsA(
+            isA<PackException>().having(
+              (e) => e.kind,
+              'kind',
+              PackErrorKind.invalidPack,
+            ),
+          ),
+        );
+        expect(await manager.installedPacks(), isEmpty);
+      });
     });
   });
 }

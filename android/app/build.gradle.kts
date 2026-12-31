@@ -30,6 +30,9 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // arm64 only: Flutter engine, LAME and ONNX Runtime ship arm64;
+        // without this, plugin AARs add ~45 MB of other-ABI native libs.
+        ndk { abiFilters += listOf("arm64-v8a") }
     }
 
     // store = Play build (4 AdMob placements); simple = GitHub build (no ads).
@@ -78,4 +81,11 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    // On-device AI inference (AiEngine.kt, channel vorinkit/ai). Models
+    // are user-downloaded pack files, never bundled. MIT licence: see
+    // assets/licenses/onnxruntime-MIT.txt and the in-app licences page.
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.28.0")
 }

@@ -404,14 +404,18 @@ class AboutScreen extends StatelessWidget {
               const SizedBox(height: 16),
               Text(
                 kAdsEnabled
-                    ? '431 of the 433 tools work fully on your phone — PDF, '
+                    ? '433 tools — 431 work fully on your phone now and the 2 AI '
+                          'tools work after a one-time 9.4 MB model-pack '
+                          'download. PDF, '
                           'image, video, audio, text, developer, converter, '
                           'QR, security, scanning and more. Your files are '
                           'never uploaded. Internet is used by small banner '
                           'ads and by extra-pack downloads from GitHub when '
                           'you tap Download, and speech tools may use your '
                           'phone maker\'s speech service.'
-                    : '431 of the 433 tools work fully on your phone — PDF, '
+                    : '433 tools — 431 work fully on your phone now and the 2 AI '
+                          'tools work after a one-time 9.4 MB model-pack '
+                          'download. PDF, '
                           'image, video, audio, text, developer, converter, '
                           'QR, security, scanning and more. Your files are '
                           'never uploaded. This version has no ads; internet '
@@ -427,11 +431,14 @@ class AboutScreen extends StatelessWidget {
               const SizedBox(height: 12),
               Text(
                 'Honestly: 431 of the 433 tools work fully in this build, '
+                'and the 2 AI tools work after the model-pack download, '
                 'including video/audio converting with your phone\'s own '
                 'codecs and the LAME MP3 encoder (LGPL, see licences). '
-                'The other 2 AI tools need a future model pack, and '
-                'the app tells you plainly when you open one — no fake '
-                'results, ever.',
+                'AI tools run on your phone with ONNX Runtime (MIT) and '
+                'U2-Net (Apache-2.0) / Real-ESRGAN (BSD-3-Clause) '
+                'models (see licences). '
+                'The app tells you plainly when a tool needs that download '
+                '— no fake results, ever.',
                 style: TextStyle(
                   color: context.vkMuted,
                   height: 1.5,

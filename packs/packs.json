@@ -1,1 +1,29 @@
-{"packs":[]}
+{
+  "packs": [
+    {
+      "files": [
+        {
+          "name": "u2netp.onnx",
+          "sha256": "309c8469258dda742793dce0ebea8e6dd393174f89934733ecc8b14c76f4ddd8",
+          "size": 4574861,
+          "url": "https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2netp.onnx"
+        },
+        {
+          "name": "realesr-general-x4v3.onnx",
+          "sha256": "a946f7a9397021b9b6b7e71df3d2821b04cc09ff244423b7ca79cb191ce4a00e",
+          "size": 4866428,
+          "url": "https://huggingface.co/skillsafe-ai/realesr-general-x4v3/resolve/main/model.onnx"
+        }
+      ],
+      "id": "ai",
+      "minAppVersion": "1.4.0",
+      "name": "AI pack",
+      "size": 9441289,
+      "tools": [
+        "remove_image_background_ai_pack",
+        "upscale_image_ai_pack"
+      ],
+      "version": "1.0.0"
+    }
+  ]
+}

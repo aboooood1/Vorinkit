@@ -11,6 +11,7 @@ import 'package:share_plus/share_plus.dart';
 import '../core/registry_data.dart';
 import '../core/store.dart';
 import '../core/kinds.dart';
+import '../core/pack_manager.dart';
 import '../core/types.dart';
 import '../engines/engines_text.dart';
 import '../engines/engines_files.dart';
@@ -33,18 +34,26 @@ List<String> fieldsFor(ToolDef t) => [
 bool isPackTool(ToolDef t) =>
     filePackTools.contains(t.id) || mediaPackTools.contains(t.id);
 
+/// The two tools that run on the downloadable AI pack models. Kept
+/// independent of the engines' pack sets so the download UI works
+/// whichever way the engines classify them.
+bool isAiPackTool(ToolDef t) => kAiPackToolIds.contains(t.id);
+
 /// Which extra pack a pack tool needs, in plain language.
 String packExplanation(ToolDef t) {
   if (t.id == 'upscale_image_ai_pack') {
     return 'This needs the AI pack: an on-device super-resolution '
-        'model that invents real detail when enlarging. It is not in '
-        'this build yet. Resize image works now for plain enlarging.';
+        'model that invents real detail when enlarging. Download it '
+        'once (9.4 MB) below; then it runs on your phone and photos '
+        'are never uploaded. Resize image works now for plain '
+        'enlarging.';
   }
   if (t.id == 'remove_image_background_ai_pack') {
     return 'This needs the AI pack: an on-device segmentation model '
-        'that finds the subject. It is not in this build yet.';
+        'that finds the subject. Download it once (9.4 MB) below; '
+        'then it runs on your phone and photos are never uploaded.';
   }
-  return 'This tool needs an extra pack that is not in this build yet.';
+  return 'This tool needs an extra pack. See Settings → Extra packs.';
 }
 
 /// Batch mode cap: sequential on-device runs, so keep it bounded.
@@ -82,6 +91,10 @@ class ToolScreen extends StatefulWidget {
   /// meaningless. Ignored by special screens, which have no file input.
   final String? initialFilePath;
   final String? initialFileName;
+
+  /// Injectable for tests; normally created from the app support dir.
+  /// Only used by the AI pack tools' download UI.
+  final PackManager? packManager;
   const ToolScreen({
     super.key,
     required this.tool,
@@ -89,6 +102,7 @@ class ToolScreen extends StatefulWidget {
     this.initialText,
     this.initialFilePath,
     this.initialFileName,
+    this.packManager,
   });
   @override
   State<ToolScreen> createState() => _ToolScreenState();
@@ -110,6 +124,12 @@ class _ToolScreenState extends State<ToolScreen> {
   final Map<String, String> _displayNames = {};
   List<_BatchItem> _batch = [];
   String? _batchNote;
+  // AI pack state (AI tools only): null = still checking.
+  bool? _aiPackInstalled;
+  bool _aiDownloading = false;
+  double? _aiDownloadFraction;
+  PackCancelToken? _aiCancelToken;
+  String? _aiPackError;
 
   ToolDef get tool => widget.tool;
   ToolKind get kind => kindOf(tool);
@@ -130,7 +150,87 @@ class _ToolScreenState extends State<ToolScreen> {
       _fieldCtrls[f.split(':').first] = TextEditingController();
     }
     _modeChoice = textDevChoices[tool.id]?.first ?? '';
+    if (isAiPackTool(tool)) _checkAiPack();
   }
+
+  Future<PackManager> _ensurePackManager() async =>
+      widget.packManager ?? await PackManager.create();
+
+  Future<void> _checkAiPack() async {
+    try {
+      final manager = await _ensurePackManager();
+      final installed = await manager.isPackInstalled(kAiPackId);
+      if (mounted) setState(() => _aiPackInstalled = installed);
+    } catch (_) {
+      // Treat an unreadable registry as not installed; downloading
+      // again repairs it, and the download surfaces real errors.
+      if (mounted) setState(() => _aiPackInstalled = false);
+    }
+  }
+
+  /// Download + install the AI pack from this tool screen, with
+  /// progress and cancel. Uses the online manifest entry when it can
+  /// be fetched (so updates are picked up), else the embedded entry.
+  Future<void> _downloadAiPack() async {
+    if (_aiDownloading) return;
+    final token = PackCancelToken();
+    setState(() {
+      _aiDownloading = true;
+      _aiCancelToken = token;
+      _aiDownloadFraction = null;
+      _aiPackError = null;
+    });
+    try {
+      final manager = await _ensurePackManager();
+      var info = kAiPackInfo;
+      try {
+        for (final p in await manager.fetchManifest(cancelToken: token)) {
+          if (p.id == kAiPackId) info = p;
+        }
+      } on PackException catch (e) {
+        if (e.kind == PackErrorKind.cancelled) rethrow;
+        // Manifest unreachable: the embedded entry has the same real
+        // URLs/hashes, so the download can still proceed honestly.
+      }
+      await manager.downloadAndInstall(
+        info,
+        cancelToken: token,
+        onProgress: (received, total) {
+          if (!mounted) return;
+          setState(
+            () => _aiDownloadFraction = (total != null && total > 0)
+                ? (received / total).clamp(0.0, 1.0)
+                : null,
+          );
+        },
+      );
+      if (!mounted) return;
+      setState(() => _aiPackInstalled = true);
+      _snack('AI pack installed. This tool is ready to use.');
+    } on PackException catch (e) {
+      if (mounted) setState(() => _aiPackError = e.message);
+    } catch (_) {
+      if (mounted) {
+        setState(
+          () => _aiPackError =
+              'Something went wrong downloading the AI pack. '
+              'Check your connection and free storage, then try again.',
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _aiDownloading = false;
+          _aiCancelToken = null;
+          _aiDownloadFraction = null;
+        });
+      }
+    }
+  }
+
+  /// True while this tool cannot run because its pack is missing.
+  bool get _needsPack =>
+      isAiPackTool(tool) ? _aiPackInstalled != true : isPackTool(tool);
 
   @override
   void dispose() {
@@ -156,7 +256,9 @@ class _ToolScreenState extends State<ToolScreen> {
   /// Batch is only honest for single-file tools: multi-file tools
   /// (merge, collage…) already take many files as one job.
   bool get _batchEligible =>
-      (kind == ToolKind.file || kind == ToolKind.image) && !isPackTool(tool);
+      (kind == ToolKind.file || kind == ToolKind.image) &&
+      !isPackTool(tool) &&
+      !isAiPackTool(tool);
 
   void _hapticSuccess() {
     if (widget.store.haptics) HapticFeedback.mediumImpact();
@@ -225,8 +327,9 @@ class _ToolScreenState extends State<ToolScreen> {
     final handler = allHandlers()[tool.id];
     if (handler == null) {
       setState(
-        () => _error =
-            'This tool needs an extra pack that is not in this build yet.',
+        () => _error = isAiPackTool(tool)
+            ? 'Download the AI pack first, then run this tool.'
+            : 'This tool needs an extra pack. See Settings → Extra packs.',
       );
       _hapticError();
       return;
@@ -659,7 +762,8 @@ class _ToolScreenState extends State<ToolScreen> {
                 physics: const BouncingScrollPhysics(),
                 padding: const EdgeInsets.fromLTRB(20, 18, 20, 40),
                 children: [
-                  if (isPackTool(tool)) _packNotice(context),
+                  if (isPackTool(tool) || isAiPackTool(tool))
+                    _packNotice(context),
                   ..._inputWidgets(context),
                   if (_batchEligible) ...[
                     const SizedBox(height: 16),
@@ -681,12 +785,14 @@ class _ToolScreenState extends State<ToolScreen> {
                     )
                   else
                     Pressable(
-                      semanticLabel: isPackTool(tool)
-                          ? 'Needs extra pack'
+                      semanticLabel: _needsPack
+                          ? isAiPackTool(tool)
+                                ? 'Download the AI pack first'
+                                : 'Needs extra pack'
                           : _batch.isNotEmpty
                           ? 'Run batch of ${_batch.length} files'
                           : tool.name,
-                      onTap: isPackTool(tool)
+                      onTap: _needsPack
                           ? null
                           : _batch.isNotEmpty
                           ? _runBatch
@@ -694,13 +800,15 @@ class _ToolScreenState extends State<ToolScreen> {
                       child: Container(
                         padding: const EdgeInsets.symmetric(vertical: 18),
                         decoration: BoxDecoration(
-                          color: isPackTool(tool) ? context.vkLine : VK.sand,
+                          color: _needsPack ? context.vkLine : VK.sand,
                           borderRadius: BorderRadius.circular(18),
                         ),
                         child: Center(
                           child: Text(
-                            isPackTool(tool)
-                                ? 'Needs extra pack'
+                            _needsPack
+                                ? isAiPackTool(tool)
+                                      ? 'Download AI pack first'
+                                      : 'Needs extra pack'
                                 : _batch.isNotEmpty
                                 ? 'Run batch (${_batch.length} files)'
                                 : tool.name,
@@ -726,7 +834,7 @@ class _ToolScreenState extends State<ToolScreen> {
                     const SizedBox(height: 20),
                     ErrorCard(
                       message: _error!,
-                      onRetry: isPackTool(tool) ? null : _run,
+                      onRetry: _needsPack ? null : _run,
                       onDismiss: () => setState(() => _error = null),
                     ),
                   ],
@@ -977,6 +1085,8 @@ class _ToolScreenState extends State<ToolScreen> {
   }
 
   Widget _packNotice(BuildContext context) {
+    final ai = isAiPackTool(tool);
+    final installed = ai && _aiPackInstalled == true;
     return Container(
       margin: const EdgeInsets.only(bottom: 18),
       padding: const EdgeInsets.all(16),
@@ -985,11 +1095,82 @@ class _ToolScreenState extends State<ToolScreen> {
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: context.vkSand),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(LucideIcons.package, color: context.vkSand),
-          const SizedBox(width: 12),
-          Expanded(child: Text(packExplanation(tool))),
+          Row(
+            children: [
+              Icon(
+                installed ? LucideIcons.packageCheck : LucideIcons.package,
+                color: context.vkSand,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  installed
+                      ? 'AI pack installed — this tool runs on your '
+                            'phone. Photos are never uploaded.'
+                      : packExplanation(tool),
+                ),
+              ),
+            ],
+          ),
+          if (ai && !installed) ...[
+            const SizedBox(height: 14),
+            if (_aiPackInstalled == null && !_aiDownloading)
+              const Row(
+                children: [
+                  SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+                  SizedBox(width: 10),
+                  Text('Checking AI pack…'),
+                ],
+              )
+            else if (_aiDownloading) ...[
+              LinearProgressIndicator(
+                value: _aiDownloadFraction,
+                minHeight: 6,
+                borderRadius: BorderRadius.circular(3),
+                color: context.vkSand,
+                backgroundColor: context.vkLine,
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      _aiDownloadFraction == null
+                          ? 'Downloading AI pack…'
+                          : 'Downloading AI pack… '
+                                '${(_aiDownloadFraction! * 100).round()}%',
+                    ),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: () => _aiCancelToken?.cancel(),
+                    icon: const Icon(LucideIcons.x, size: 18),
+                    label: const Text('Cancel download'),
+                  ),
+                ],
+              ),
+            ] else
+              FilledButton.icon(
+                onPressed: _downloadAiPack,
+                icon: const Icon(LucideIcons.download, size: 18),
+                label: Text(
+                  'Download AI pack · ${formatPackSize(kAiPackTotalSize)}',
+                ),
+              ),
+            if (_aiPackError != null) ...[
+              const SizedBox(height: 10),
+              Text(
+                _aiPackError!,
+                style: const TextStyle(color: Color(0xFFD98A8A)),
+              ),
+            ],
+          ],
         ],
       ),
     );

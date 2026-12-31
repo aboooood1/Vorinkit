@@ -33,6 +33,41 @@ and on request from the publisher. You may replace the shared
 library with your own build of LAME.''',
     );
   });
+  // ONNX Runtime (MIT) + AI pack models (U2-Net Apache-2.0,
+  // Real-ESRGAN BSD-3-Clause): credits in licences. Models are
+  // user-downloaded pack files, never bundled.
+  LicenseRegistry.addLicense(() async* {
+    yield const LicenseEntryWithLineBreaks(
+      ['ONNX Runtime'],
+      '''
+Vorinkit bundles ONNX Runtime 1.28.0 for on-device AI inference,
+under the MIT License. Copyright (c) Microsoft Corporation. The
+full licence text ships in the app at
+assets/licenses/onnxruntime-MIT.txt. Source:
+https://github.com/microsoft/onnxruntime''',
+    );
+    yield const LicenseEntryWithLineBreaks(
+      ['U2-Net (u2netp model)'],
+      '''
+The background-removal AI pack model is U2-Net (u2netp) by Xuebin
+Qin et al. (https://github.com/xuebinqin/U-2-Net), under the Apache
+License 2.0. The full licence text ships in the app at
+assets/licenses/u2net-Apache-2.0.txt. Model file downloaded when
+you install the pack:
+https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2netp.onnx''',
+    );
+    yield const LicenseEntryWithLineBreaks(
+      ['Real-ESRGAN (realesr-general-x4v3 model)'],
+      '''
+The image-upscaling AI pack model is Real-ESRGAN
+(realesr-general-x4v3) by Xintao Wang et al.
+(https://github.com/xinntao/Real-ESRGAN), under the BSD 3-Clause
+License. Copyright (c) 2021, Xintao Wang. The full licence text
+ships in the app at assets/licenses/realesrgan-BSD-3-Clause.txt.
+Model file downloaded when you install the pack:
+https://huggingface.co/skillsafe-ai/realesr-general-x4v3/resolve/main/model.onnx''',
+    );
+  });
   LucideIcons.forceCompileTimeTreeShaking();
   await pdfrxFlutterInitialize();
   // Ads, user-tapped pack downloads from GitHub (and the phone
