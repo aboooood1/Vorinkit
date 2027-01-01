@@ -170,7 +170,12 @@ def patch_ui():
             if src in s:
                 n += s.count(src)
                 s = s.replace(src, "'" + ar + "'")
-        s = s.replace('descOf(tool)', "descOf(tool, lang: widget.store.language)")
+        # SpecialScreen is a StatelessWidget (store is a field), ToolScreen is
+        # stateful (widget.store).
+        lang = 'store.language' if rel.endswith('specials.dart') else 'widget.store.language'
+        s = s.replace('descOf(tool)', 'descOf(tool, lang: %s)' % lang)
+        s = s.replace('descOf(tool, lang: widget.store.language)',
+                      'descOf(tool, lang: %s)' % lang)
         p.write_text(s, encoding='utf-8')
         print(rel, 'literals swapped:', n)
 
