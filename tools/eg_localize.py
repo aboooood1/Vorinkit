@@ -248,6 +248,14 @@ def patch_layout():
     subtitle overflowed it by 94px. Expanded lets it wrap instead."""
     p = ROOT / 'lib/ui/home.dart'
     s = p.read_text(encoding='utf-8')
+    # The Spacer halves the width the Expanded title column gets, which
+    # wrapped "Vorinkit" onto two lines. Expanded already pushes the pill
+    # right, so the Spacer goes whether or not the wrap is already in place.
+    if '              ),\n              ),\n              const Spacer(),\n' in s:
+        s = s.replace('              ),\n              ),\n              const Spacer(),\n',
+                      '              ),\n              ),\n', 1)
+        p.write_text(s, encoding='utf-8')
+        print('home.dart: header Spacer removed')
     if 'Expanded(\n                child: Column(' in s:
         print('home.dart: header already wrapped')
         return
