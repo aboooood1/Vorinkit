@@ -108,8 +108,9 @@ jobs:
           APK=build/app/outputs/flutter-apk/app-simple-release.apk
           ls -l "$APK"
           sha256sum "$APK"
-          echo "--- signing certificate ---"
-          keytool -printcert -jarfile "$APK" | head -25
+          echo "--- signing certificate (apksigner, reads v2/v3) ---"
+          APKSIGNER="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)/apksigner"
+          "$APKSIGNER" verify --print-certs "$APK" | head -20
           echo "--- Google Ads classes in the dex files (want 0) ---"
           unzip -p "$APK" 'classes*.dex' | grep -c -a 'com/google/android/gms/ads' || echo "0 - no Google Ads classes"
           echo "--- Google Mobile Ads in the APK entries (want none) ---"
