@@ -219,7 +219,49 @@ def patch_store():
     p.write_text(s, encoding='utf-8')
 
 
+
+HEADER_OLD = """              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Vorinkit',"""
+HEADER_NEW = """              Expanded(
+                child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Vorinkit',"""
+
+HEADER_END_OLD = """                  ),
+                ],
+              ),
+              const Spacer(),"""
+HEADER_END_NEW = """                  ),
+                ],
+              ),
+              ),
+              const Spacer(),"""
+
+
+def patch_layout():
+    """The home header Row has no width constraint, so the longer Egyptian
+    subtitle overflowed it by 94px. Expanded lets it wrap instead."""
+    p = ROOT / 'lib/ui/home.dart'
+    s = p.read_text(encoding='utf-8')
+    if 'Expanded(\n                child: Column(' in s:
+        print('home.dart: header already wrapped')
+        return
+    if HEADER_OLD not in s or HEADER_END_OLD not in s:
+        print('  WARN home.dart: header pattern not found')
+        return
+    s = s.replace(HEADER_OLD, HEADER_NEW, 1)
+    s = s.replace(HEADER_END_OLD, HEADER_END_NEW, 1)
+    p.write_text(s, encoding='utf-8')
+    print('home.dart: header Column wrapped in Expanded')
+
+
 if __name__ == '__main__':
     patch_i18n()
     patch_registry()
     patch_store()
+    patch_layout()
