@@ -15,6 +15,9 @@ jobs:
       - name: Run the localisation pass
         run: python3 tools/eg_localize.py
 
+      - name: Strip Google Mobile Ads
+        run: python3 tools/strip_ads.py
+
       - name: Commit and push if anything changed
         run: |
           git config user.name "aboooood1"
