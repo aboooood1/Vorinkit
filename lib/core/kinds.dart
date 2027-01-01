@@ -109,6 +109,25 @@ ToolKind kindOf(ToolDef t) {
 }
 
 /// Plain-language one-liners. Fallback is generated from the name.
+/// Egyptian Arabic one-liners for the tools that have a hand-written English
+/// one. Everything else uses [kArabicToolDescGeneric].
+const Map<String, String> kArabicToolDesc = {
+  'merge_pdf': 'ضُمّ ملفات PDF في ملف واحد',
+  'split_pdf': 'قسّم PDF لملفات منفصلة',
+  'compress_pdf': 'صغّر حجم PDF',
+  'compress_image': 'صغّر حجم الصورة',
+  'compress_video': 'صغّر حجم الفيديو',
+  'word_counter': 'عدّ الكلمات والحروف والجمل',
+  'password_generator': 'اعمل باسورد قوي',
+  'qr_code_generator_text': 'اعمل QR من نص',
+  'image_to_text_ocr': 'اقرا النص من صورة',
+  'create_zip': 'حُطّ ملفات في ZIP',
+  'extract_zip': 'فكّ ضغط ملف ZIP',
+};
+
+const String kArabicToolDescGeneric = 'بيشتغل على موبايلك، ومفيش حاجة بتترفع';
+const String kArabicToolDescSpeech = 'بيستخدم خدمة الكلام بتاعة موبايلك، وممكن تعالج الصوت بره الجهاز حسب إعداداتك';
+
 const Map<String, String> kToolDesc = {
   'merge_pdf': 'Combine PDFs into one file',
   'split_pdf': 'Split a PDF into separate files',
@@ -123,16 +142,19 @@ const Map<String, String> kToolDesc = {
   'extract_zip': 'Unpack a ZIP file',
 };
 
-String descOf(ToolDef t) {
+String descOf(ToolDef t, {String lang = 'en'}) {
   final known = kToolDesc[t.id];
-  if (known != null) return known;
-  // Speech tools may use the phone maker's speech service; don't claim
-  // they are purely on-device.
-  if (t.id == 'speech_to_text' || t.id == 'text_to_speech') {
-    return '${t.name} — uses your phone\'s speech service, which may '
-        'process audio off-device depending on your settings';
-  }
-  return '${t.name} — done on your phone, nothing uploaded';
+  final speech = t.id == 'speech_to_text' || t.id == 'text_to_speech';
+  final english = known ??
+      (speech
+          ? '${t.nameEnglish} — uses your phone\'s speech service, which may '
+              'process audio off-device depending on your settings'
+          : '${t.nameEnglish} — done on your phone, nothing uploaded');
+  if (lang != 'ar') return english;
+  // Arabic line with the English kept underneath.
+  final arabic = kArabicToolDesc[t.id] ??
+      (speech ? kArabicToolDescSpeech : kArabicToolDescGeneric);
+  return '$arabic\n$english';
 }
 
 /// Tools whose screen shows the quality slider (Small/Balanced/Best).

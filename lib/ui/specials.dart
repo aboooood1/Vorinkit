@@ -127,7 +127,7 @@ class SpecialScreen extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          descOf(tool),
+                          descOf(tool, lang: widget.store.language),
                           softWrap: true,
                           maxLines: 3,
                           overflow: TextOverflow.ellipsis,
@@ -138,8 +138,8 @@ class SpecialScreen extends StatelessWidget {
                   ),
                   Pressable(
                     semanticLabel: fav
-                        ? 'Remove from favorites'
-                        : 'Add to favorites',
+                        ? 'شيله من المفضلة'
+                        : 'حُطّه في المفضلة',
                     selected: fav,
                     onTap: () => store.toggleFav(tool.id),
                     child: SizedBox(

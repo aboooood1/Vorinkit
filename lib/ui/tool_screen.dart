@@ -53,7 +53,7 @@ String packExplanation(ToolDef t) {
         'that finds the subject. Download it once (9.4 MB) below; '
         'then it runs on your phone and photos are never uploaded.';
   }
-  return 'This tool needs an extra pack. See Settings → Extra packs.';
+  return 'الأداة دي محتاجة حزمة إضافية. شوف الإعدادات ← حزم إضافية.';
 }
 
 /// Batch mode cap: sequential on-device runs, so keep it bounded.
@@ -73,7 +73,7 @@ class _BatchItem {
 
 /// Plain-language batch summary, e.g. "3 of 5 done · 2 failed".
 String batchSummaryText(int done, int failed, int total) {
-  if (total == 0) return 'No files in batch.';
+  if (total == 0) return 'مفيش ملفات في الدفعة.';
   if (failed == 0) return 'All $total ${total == 1 ? 'file' : 'files'} done.';
   return '$done of $total done · $failed failed.';
 }
@@ -113,7 +113,7 @@ class _ToolScreenState extends State<ToolScreen> {
   final Map<String, TextEditingController> _fieldCtrls = {};
   List<File> _files = [];
   double _slider = 0.5;
-  String _quality = 'Balanced';
+  String _quality = 'متوازن';
   String _modeChoice = '';
   bool _running = false;
   double _progress = 0;
@@ -206,15 +206,15 @@ class _ToolScreenState extends State<ToolScreen> {
       );
       if (!mounted) return;
       setState(() => _aiPackInstalled = true);
-      _snack('AI pack installed. This tool is ready to use.');
+      _snack('حزمة AI متثبتة. الأداة جاهزة.');
     } on PackException catch (e) {
       if (mounted) setState(() => _aiPackError = e.message);
     } catch (_) {
       if (mounted) {
         setState(
           () => _aiPackError =
-              'Something went wrong downloading the AI pack. '
-              'Check your connection and free storage, then try again.',
+              'حصلت مشكلة وإحنا بننزّل حزمة AI. '
+              'اتأكد من النت والمساحة الفاضية وجرّب تاني.',
         );
       }
     } finally {
@@ -276,9 +276,9 @@ class _ToolScreenState extends State<ToolScreen> {
     );
   }
 
-  double get _sliderValue => _quality == 'Small'
+  double get _sliderValue => _quality == 'صغير'
       ? 0.2
-      : _quality == 'Best'
+      : _quality == 'أحسن'
       ? 0.9
       : hasAmountSlider(tool)
       ? _slider
@@ -328,8 +328,8 @@ class _ToolScreenState extends State<ToolScreen> {
     if (handler == null) {
       setState(
         () => _error = isAiPackTool(tool)
-            ? 'Download the AI pack first, then run this tool.'
-            : 'This tool needs an extra pack. See Settings → Extra packs.',
+            ? 'نزّل حزمة AI الأول وبعدين شغّل الأداة.'
+            : 'الأداة دي محتاجة حزمة إضافية. شوف الإعدادات ← حزم إضافية.',
       );
       _hapticError();
       return;
@@ -369,7 +369,7 @@ class _ToolScreenState extends State<ToolScreen> {
     } catch (e) {
       if (!mounted || token != _runToken) return;
       setState(() {
-        _error = 'Something went wrong with that file. Try another one, or check it is not damaged.';
+        _error = 'حصلت مشكلة في الملف ده. جرّب ملف تاني أو اتأكد إنه مش تالف.';
         _running = false;
       });
       _hapticError();
@@ -423,7 +423,7 @@ class _ToolScreenState extends State<ToolScreen> {
       if (!mounted || token != _runToken) return;
       setState(() {
         _running = false;
-        _error = 'Could not open the output folder on this phone.';
+        _error = 'مش قادر أفتح فولدر المخرجات على الموبايل.';
       });
       _hapticError();
       return;
@@ -467,7 +467,7 @@ class _ToolScreenState extends State<ToolScreen> {
         setState(() {
           item.status = BatchStatus.error;
           item.message =
-              'Something went wrong with that file. It may be damaged.';
+              'حصلت مشكلة في الملف ده. ممكن يكون تالف.';
         });
       }
     }
@@ -521,7 +521,7 @@ class _ToolScreenState extends State<ToolScreen> {
         await SharePlus.instance.share(ShareParams(text: texts.join('\n\n')));
       }
     } catch (_) {
-      _snack('Sharing did not work on this phone.');
+      _snack('المشاركة مش شغالة على الموبايل ده.');
     }
   }
 
@@ -531,7 +531,7 @@ class _ToolScreenState extends State<ToolScreen> {
       await FilePicker.saveFile(
         dialogTitle: files.length > 1
             ? 'Save file (one of ${files.length})'
-            : 'Save file',
+            : 'احفظ الملف',
         fileName: f.path.split('/').last,
         bytes: bytes,
       );
@@ -560,7 +560,7 @@ class _ToolScreenState extends State<ToolScreen> {
       _running = false;
       _progress = 0;
       _slider = 0.5;
-      _quality = 'Balanced';
+      _quality = 'متوازن';
       _modeChoice = textDevChoices[tool.id]?.first ?? '';
     });
   }
@@ -615,7 +615,7 @@ class _ToolScreenState extends State<ToolScreen> {
     if (text == null) return;
     await Clipboard.setData(ClipboardData(text: text));
     if (widget.store.haptics) HapticFeedback.lightImpact();
-    _snack('Copied. Other apps may be able to read the clipboard.');
+    _snack('اتنسخ. تطبيقات تانية ممكن تقرا الحافظة.');
   }
 
   Future<void> _shareResult() async {
@@ -631,7 +631,7 @@ class _ToolScreenState extends State<ToolScreen> {
         await SharePlus.instance.share(ShareParams(text: _resultText(r)));
       }
     } catch (_) {
-      _snack('Sharing did not work on this phone.');
+      _snack('المشاركة مش شغالة على الموبايل ده.');
     }
   }
 
@@ -652,7 +652,7 @@ class _ToolScreenState extends State<ToolScreen> {
         ),
       );
     } catch (_) {
-      _snack('No app on this phone could open that file.');
+      _snack('مفيش تطبيق على الموبايل يقدر يفتح الملف ده.');
     }
   }
 
@@ -662,7 +662,7 @@ class _ToolScreenState extends State<ToolScreen> {
     try {
       await _saveFiles(await _filesForResult(r));
     } catch (_) {
-      _snack('Saving did not work. Try Share instead.');
+      _snack('الحفظ مش شغال. جرّب شارك بدل كده.');
     }
   }
 
@@ -722,7 +722,7 @@ class _ToolScreenState extends State<ToolScreen> {
                           ),
                         ),
                         Text(
-                          descOf(tool),
+                          descOf(tool, lang: widget.store.language),
                           softWrap: true,
                           maxLines: 3,
                           overflow: TextOverflow.ellipsis,
@@ -733,8 +733,8 @@ class _ToolScreenState extends State<ToolScreen> {
                   ),
                   Pressable(
                     semanticLabel: fav
-                        ? 'Remove from favorites'
-                        : 'Add to favorites',
+                        ? 'شيله من المفضلة'
+                        : 'حُطّه في المفضلة',
                     selected: fav,
                     onTap: () => store.toggleFav(tool.id),
                     child: SizedBox(
@@ -787,8 +787,8 @@ class _ToolScreenState extends State<ToolScreen> {
                     Pressable(
                       semanticLabel: _needsPack
                           ? isAiPackTool(tool)
-                                ? 'Download the AI pack first'
-                                : 'Needs extra pack'
+                                ? 'نزّل حزمة AI الأول'
+                                : 'محتاجة حزمة إضافية'
                           : _batch.isNotEmpty
                           ? 'Run batch of ${_batch.length} files'
                           : tool.name,
@@ -807,8 +807,8 @@ class _ToolScreenState extends State<ToolScreen> {
                           child: Text(
                             _needsPack
                                 ? isAiPackTool(tool)
-                                      ? 'Download AI pack first'
-                                      : 'Needs extra pack'
+                                      ? 'نزّل حزمة AI الأول'
+                                      : 'محتاجة حزمة إضافية'
                                 : _batch.isNotEmpty
                                 ? 'Run batch (${_batch.length} files)'
                                 : tool.name,
@@ -826,7 +826,7 @@ class _ToolScreenState extends State<ToolScreen> {
                   const SizedBox(height: 12),
                   Center(
                     child: Text(
-                      'Done on your phone. Nothing is uploaded.',
+                      'بيشتغل على موبايلك. مفيش حاجة بتترفع.',
                       style: TextStyle(color: context.vkMuted, fontSize: 13),
                     ),
                   ),
@@ -895,14 +895,14 @@ class _ToolScreenState extends State<ToolScreen> {
               const SizedBox(width: 10),
               const Expanded(
                 child: Text(
-                  'Batch mode',
+                  'وضع الدفعة',
                   softWrap: true,
                   style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
                 ),
               ),
               if (_batch.isNotEmpty && !_running)
                 Pressable(
-                  semanticLabel: 'Clear batch',
+                  semanticLabel: 'امسح الدفعة',
                   onTap: () => setState(() {
                     _batch = [];
                     _batchNote = null;
@@ -919,7 +919,7 @@ class _ToolScreenState extends State<ToolScreen> {
           Text(
             'For this single-file tool only: run it on up to $kBatchCap '
             'files, one by one, using the settings on this screen. '
-            'One file failing does not stop the others.',
+            'ملف يفشل مش بيوقف الباقي.',
             style: TextStyle(color: context.vkMuted, fontSize: 13, height: 1.4),
           ),
           if (_batchNote != null) ...[
@@ -931,7 +931,7 @@ class _ToolScreenState extends State<ToolScreen> {
           ],
           const SizedBox(height: 12),
           Pressable(
-            semanticLabel: 'Batch: pick multiple files',
+            semanticLabel: 'الدفعة: اختار كذا ملف',
             onTap: _running ? null : _pickBatch,
             child: Container(
               constraints: const BoxConstraints(minHeight: 48),
@@ -943,8 +943,8 @@ class _ToolScreenState extends State<ToolScreen> {
               child: Center(
                 child: Text(
                   _batch.isEmpty
-                      ? 'Batch: pick multiple files'
-                      : 'Batch: pick different files',
+                      ? 'الدفعة: اختار كذا ملف'
+                      : 'الدفعة: اختار ملفات تانية',
                   softWrap: true,
                   textAlign: TextAlign.center,
                   style: const TextStyle(fontWeight: FontWeight.w800),
@@ -1046,33 +1046,33 @@ class _ToolScreenState extends State<ToolScreen> {
                 runSpacing: 12,
                 children: [
                   Pressable(
-                    semanticLabel: 'Share all batch results',
+                    semanticLabel: 'شارك نتايج الدفعة كلها',
                     onTap: _shareBatch,
-                    child: _actionBox(context, LucideIcons.share2, 'Share all'),
+                    child: _actionBox(context, LucideIcons.share2, 'شارك الكل'),
                   ),
                   if (hasFileOutputs)
                     Pressable(
-                      semanticLabel: 'Save all batch results',
+                      semanticLabel: 'احفظ نتايج الدفعة كلها',
                       onTap: () async {
                         try {
                           await _saveFiles(await _batchOutputFiles());
                         } catch (_) {
-                          _snack('Saving did not work. Try Share all instead.');
+                          _snack('الحفظ مش شغال. جرّب شارك الكل.');
                         }
                       },
                       child: _actionBox(
                         context,
                         LucideIcons.download,
-                        'Save all',
+                        'احفظ الكل',
                       ),
                     ),
                   Pressable(
-                    semanticLabel: 'Run another',
+                    semanticLabel: 'شغّلها تاني',
                     onTap: _resetAll,
                     child: _actionBox(
                       context,
                       LucideIcons.rotateCcw,
-                      'Run another',
+                      'شغّلها تاني',
                     ),
                   ),
                 ],
@@ -1126,7 +1126,7 @@ class _ToolScreenState extends State<ToolScreen> {
                     child: CircularProgressIndicator(strokeWidth: 2),
                   ),
                   SizedBox(width: 10),
-                  Text('Checking AI pack…'),
+                  Text('بيتأكد من حزمة AI…'),
                 ],
               )
             else if (_aiDownloading) ...[
@@ -1143,15 +1143,15 @@ class _ToolScreenState extends State<ToolScreen> {
                   Expanded(
                     child: Text(
                       _aiDownloadFraction == null
-                          ? 'Downloading AI pack…'
-                          : 'Downloading AI pack… '
+                          ? 'بينزّل حزمة AI…'
+                          : 'بينزّل حزمة AI… '
                                 '${(_aiDownloadFraction! * 100).round()}%',
                     ),
                   ),
                   OutlinedButton.icon(
                     onPressed: () => _aiCancelToken?.cancel(),
                     icon: const Icon(LucideIcons.x, size: 18),
-                    label: const Text('Cancel download'),
+                    label: const Text('إلغي التنزيل'),
                   ),
                 ],
               ),
@@ -1187,7 +1187,7 @@ class _ToolScreenState extends State<ToolScreen> {
           minLines: 5,
           maxLines: 12,
           decoration: const InputDecoration(
-            hintText: 'Type or paste here…',
+            hintText: 'اكتب أو الصق هنا…',
             alignLabelWithHint: true,
           ),
         ),
@@ -1225,9 +1225,9 @@ class _ToolScreenState extends State<ToolScreen> {
         Pressable(
           semanticLabel: _files.isEmpty
               ? (kind == ToolKind.files || kind == ToolKind.images
-                    ? 'Add files'
-                    : 'Add a file')
-              : 'Change selected file',
+                    ? 'ضيف ملفات'
+                    : 'ضيف ملف')
+              : 'غيّر الملف المختار',
           onTap: _pickFiles,
           child: Container(
             padding: const EdgeInsets.symmetric(vertical: 34, horizontal: 20),
@@ -1247,8 +1247,8 @@ class _ToolScreenState extends State<ToolScreen> {
                 Text(
                   _files.isEmpty
                       ? (kind == ToolKind.files || kind == ToolKind.images
-                            ? 'Add files'
-                            : 'Add a file')
+                            ? 'ضيف ملفات'
+                            : 'ضيف ملف')
                       : 'Change file${_files.length > 1 ? 's' : ''}',
                   style: const TextStyle(
                     fontSize: 17,
@@ -1257,7 +1257,7 @@ class _ToolScreenState extends State<ToolScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Tap to browse. Files stay on your phone.',
+                  'اضغط تختار. الملفات بتفضل على موبايلك.',
                   style: TextStyle(color: context.vkMuted, fontSize: 13),
                 ),
               ],
@@ -1348,8 +1348,8 @@ class _ToolScreenState extends State<ToolScreen> {
                 child: Pressable(
                   semanticLabel: _files.isEmpty
                       ? (tool.id == 'qr_designer_colors_logo'
-                            ? 'Add a logo image (optional)'
-                            : 'Or pick a file to hash (optional)')
+                            ? 'ضيف صورة لوجو (اختياري)'
+                            : 'أو اختار ملف تحسب هاشه (اختياري)')
                       : 'Change selected file ${_nameOf(_files.first)}',
                   onTap: _pickFiles,
                   child: Container(
@@ -1363,8 +1363,8 @@ class _ToolScreenState extends State<ToolScreen> {
                           child: Text(
                             _files.isEmpty
                                 ? (tool.id == 'qr_designer_colors_logo'
-                                      ? 'Add a logo image (optional)'
-                                      : 'Or pick a file to hash (optional)')
+                                      ? 'ضيف صورة لوجو (اختياري)'
+                                      : 'أو اختار ملف تحسب هاشه (اختياري)')
                                 : _nameOf(_files.first),
                             softWrap: true,
                             style: const TextStyle(fontWeight: FontWeight.w600),
@@ -1377,7 +1377,7 @@ class _ToolScreenState extends State<ToolScreen> {
               ),
               if (_files.isNotEmpty)
                 Pressable(
-                  semanticLabel: 'Remove selected file',
+                  semanticLabel: 'شيل الملف المختار',
                   onTap: () => setState(() => _files = []),
                   child: SizedBox(
                     width: 48,
@@ -1529,7 +1529,7 @@ class _ToolScreenState extends State<ToolScreen> {
   }
 
   Widget _qualitySlider(BuildContext context) {
-    const labels = ['Small', 'Balanced', 'Best'];
+    const labels = ['صغير', 'متوازن', 'أحسن'];
     final idx = labels.indexOf(_quality);
     return Column(
       children: [
@@ -1698,30 +1698,30 @@ class _ToolScreenState extends State<ToolScreen> {
           children: [
             if (_resultText(r) != null)
               Pressable(
-                semanticLabel: 'Copy result',
+                semanticLabel: 'انسخ النتيجة',
                 onTap: _copyResult,
                 child: _actionBox(context, LucideIcons.copy, 'Copy'),
               ),
             Pressable(
-              semanticLabel: 'Share result',
+              semanticLabel: 'شارك النتيجة',
               onTap: _shareResult,
               child: _actionBox(context, LucideIcons.share2, 'Share'),
             ),
             if (r.file != null || r.files.isNotEmpty || r.imageBytes != null)
               Pressable(
-                semanticLabel: 'Open result with another app',
+                semanticLabel: 'افتح النتيجة بتطبيق تاني',
                 onTap: _openWithResult,
                 child: _actionBox(
                   context,
                   LucideIcons.externalLink,
-                  'Open with…',
+                  'افتح بـ…',
                 ),
               ),
             if (r.file != null || r.files.isNotEmpty || r.imageBytes != null)
               Pressable(
                 semanticLabel: r.files.length > 1
-                    ? 'Save result files'
-                    : 'Save result file',
+                    ? 'احفظ ملفات النتيجة'
+                    : 'احفظ ملف النتيجة',
                 onTap: _saveResult,
                 child: Container(
                   constraints: const BoxConstraints(minHeight: 48),
@@ -1744,7 +1744,7 @@ class _ToolScreenState extends State<ToolScreen> {
                       const SizedBox(width: 8),
                       Flexible(
                         child: Text(
-                          r.files.length > 1 ? 'Save files' : 'Save file',
+                          r.files.length > 1 ? 'احفظ الملفات' : 'احفظ الملف',
                           softWrap: true,
                           style: const TextStyle(
                             fontWeight: FontWeight.w800,
@@ -1757,9 +1757,9 @@ class _ToolScreenState extends State<ToolScreen> {
                 ),
               ),
             Pressable(
-              semanticLabel: 'Run another',
+              semanticLabel: 'شغّلها تاني',
               onTap: _resetAll,
-              child: _actionBox(context, LucideIcons.rotateCcw, 'Run another'),
+              child: _actionBox(context, LucideIcons.rotateCcw, 'شغّلها تاني'),
             ),
           ],
         ),
