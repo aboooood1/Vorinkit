@@ -18,7 +18,6 @@ import 'outputs.dart';
 import 'packs.dart';
 import 'share_chooser.dart';
 
-import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 IconData categoryIcon(String c) {
   switch (c) {
@@ -691,7 +690,6 @@ class _HomePageState extends State<HomePage> {
             },
           ),
         ],
-        const AdBanner(),
       ],
     );
   }
@@ -1066,7 +1064,7 @@ class _ToolsPageState extends State<ToolsPage> {
           descOf(t).toLowerCase().contains(q);
       return okFilter && okQuery;
     }).toList();
-    final showAd = tools.length > 10;
+    const showAd = false;
     // Lazy builder: 433 rows are only built as they scroll into view.
     return ListView.builder(
       physics: const BouncingScrollPhysics(),
@@ -1149,7 +1147,6 @@ class _ToolsPageState extends State<ToolsPage> {
           );
         }
         var i = index - 1;
-        if (showAd && i == 10) return const AdBanner();
         if (showAd && i > 10) i -= 1;
         return ToolRow(store: widget.store, tool: tools[i], index: i % 12);
       },
@@ -1781,53 +1778,6 @@ class SettingsPage extends StatelessWidget {
             reducedMotion: store.reducedMotion,
           ),
         ),
-        if (kAdsEnabled)
-          _row(
-            context,
-            LucideIcons.shieldCheck,
-            strings.privacyOptions,
-            strings.privacyOptionsSubtitle,
-            Icon(LucideIcons.chevronRight, color: context.vkMuted),
-            onTap: () async {
-              // Only meaningful where UMP requires it; elsewhere the
-              // form does nothing, so say so instead of a dead tap.
-              try {
-                final required = await ConsentInformation.instance
-                    .getPrivacyOptionsRequirementStatus();
-                if (required == PrivacyOptionsRequirementStatus.required) {
-                  await ConsentForm.showPrivacyOptionsForm((error) {
-                    if (error != null && context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            'Ad privacy options could not be opened: ${error.message}',
-                          ),
-                        ),
-                      );
-                    }
-                  });
-                } else if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                        'No ad consent choices are required in your region.',
-                      ),
-                    ),
-                  );
-                }
-              } catch (_) {
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                        'Ad privacy options are not available right now.',
-                      ),
-                    ),
-                  );
-                }
-              }
-            },
-          ),
         _row(
           context,
           LucideIcons.info,

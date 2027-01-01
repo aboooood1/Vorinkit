@@ -58,7 +58,6 @@ dependencies:
   toml: ^0.18.0
   timezone: ^0.11.2
   exif: ^3.3.0
-  google_mobile_ads: ^9.3.0
   dart_pg: ^2.1.0
 dev_dependencies:
   flutter_test:

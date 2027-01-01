@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:pdfrx/pdfrx.dart';
@@ -12,7 +11,6 @@ import 'package:pdfrx/pdfrx.dart';
 import 'core/ads_config.dart';
 import 'core/store.dart';
 import 'ui/onboarding.dart';
-import 'ui/ad_banner.dart';
 import 'ui/theme.dart';
 
 Future<void> main() async {
@@ -70,12 +68,9 @@ https://huggingface.co/skillsafe-ai/realesr-general-x4v3/resolve/main/model.onnx
   });
   LucideIcons.forceCompileTimeTreeShaking();
   await pdfrxFlutterInitialize();
-  // Ads, user-tapped pack downloads from GitHub (and the phone
-  // maker's speech service, if the user opens a speech tool) are the
-  // only possible network use. The banner
-  // collapses when there is no connection or no fill.
-  // UMP consent gate first (GDPR/EEA), async so tools open immediately.
-  if (kAdsEnabled) unawaited(_initAds());
+  // The only network use is a user-tapped pack download from GitHub
+  // (and the phone maker's speech service, if the user opens a speech
+  // tool). There are no ads in this build.
   unawaited(_cleanOldOutputs());
   final store = Store();
   await store.load();
@@ -126,38 +121,6 @@ class VorinkitApp extends StatelessWidget {
         );
       },
     );
-  }
-}
-
-Future<void> _initAds() async {
-  try {
-    final params = ConsentRequestParameters();
-    final completer = Completer<void>();
-    void done() {
-      if (!completer.isCompleted) completer.complete();
-    }
-
-    ConsentInformation.instance.requestConsentInfoUpdate(params, () async {
-      try {
-        await ConsentForm.loadAndShowConsentFormIfRequired((_) {});
-      } catch (_) {
-        // Consent form failed: never hang ad init on it.
-      } finally {
-        done();
-      }
-    }, (_) => done());
-    // Belt and braces: a consent callback that never fires must not
-    // block ads (or anything else) forever.
-    await completer.future.timeout(
-      const Duration(seconds: 20),
-      onTimeout: () {},
-    );
-    if (await ConsentInformation.instance.canRequestAds()) {
-      await MobileAds.instance.initialize();
-      adsReady.value = true;
-    }
-  } catch (_) {
-    // Offline or consent unavailable: app works fully, banner stays hidden.
   }
 }
 
