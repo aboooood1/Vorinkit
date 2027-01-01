@@ -57,7 +57,7 @@ android {
 
     signingConfigs {
         create("release") {
-            val propsFile = file("../../../hidden_signing/vorinkit/key.properties")
+            val propsFile = file("../../hidden_signing/vorinkit/key.properties")
             if (propsFile.exists()) {
                 val props = Properties()
                 props.load(FileInputStream(propsFile))
@@ -72,7 +72,7 @@ android {
         release {
             // Real keystore when present; debug key otherwise so a local
             // release APK is still installable for phone testing.
-            signingConfig = if (file("../../../hidden_signing/vorinkit/key.properties").exists())
+            signingConfig = if (file("../../hidden_signing/vorinkit/key.properties").exists())
                 signingConfigs.getByName("release")
             else
                 signingConfigs.getByName("debug")
