@@ -77,6 +77,26 @@ jobs:
           ls -l "$OUT"
           "$TOOLCHAIN/llvm-nm" -D --defined-only "$OUT/libvorinkit_lame.so" | grep -i nativeEncode
 
+      - name: Set up release signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          set -e
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::KEYSTORE_BASE64 secret is missing"
+            exit 1
+          fi
+          mkdir -p hidden_signing/vorinkit
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > hidden_signing/vorinkit/vorinkit-release.jks
+          keytool -list -keystore hidden_signing/vorinkit/vorinkit-release.jks -storepass "$KEYSTORE_PASSWORD" | head -5
+          cat > hidden_signing/vorinkit/key.properties <<EOF
+          storeFile=$PWD/hidden_signing/vorinkit/vorinkit-release.jks
+          storePassword=$KEYSTORE_PASSWORD
+          keyAlias=vorinkit
+          keyPassword=$KEYSTORE_PASSWORD
+          EOF
+
       - name: Install dependencies
         run: flutter pub get
 
@@ -88,12 +108,12 @@ jobs:
           APK=build/app/outputs/flutter-apk/app-simple-release.apk
           ls -l "$APK"
           sha256sum "$APK"
-          echo "--- 25 largest entries ---"
-          unzip -l "$APK" | sort -k1 -n -r | head -25
+          echo "--- signing certificate ---"
+          keytool -printcert -jarfile "$APK" | head -25
+          echo "--- 20 largest entries ---"
+          unzip -l "$APK" | sort -k1 -n -r | head -20
           echo "--- native libraries ---"
           unzip -l "$APK" | grep -E 'lib/.*\.so' | sort -k1 -n -r
-          echo "--- total flutter_assets bytes ---"
-          unzip -l "$APK" | awk '/assets\/flutter_assets/ {s+=$1} END {print s}'
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
