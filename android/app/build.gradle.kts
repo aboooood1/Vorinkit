@@ -45,6 +45,11 @@ android {
                 "lib/x86/**",
                 "lib/x86_64/**",
             )
+            // Compress the .so files inside the APK. AGP stores them
+            // uncompressed by default, which is why the arm64 build was
+            // 83 MB; deflated they cost roughly half, and Android extracts
+            // them once at install.
+            useLegacyPackaging = true
         }
     }
 
