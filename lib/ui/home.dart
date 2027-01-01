@@ -10,6 +10,7 @@ import '../core/incoming.dart';
 import '../core/registry_data.dart';
 import '../core/store.dart';
 import '../core/kinds.dart';
+import '../core/arabic_names.dart';
 import 'theme.dart';
 import 'tool_screen.dart';
 import 'about_privacy.dart';
@@ -754,7 +755,7 @@ class _ToolOfDay extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          tool.category,
+                          catName(tool.category),
                           style: TextStyle(color: context.vkMuted),
                         ),
                       ],
@@ -830,7 +831,7 @@ class _Band extends StatelessWidget {
               const SizedBox(width: 16),
               Expanded(
                 child: Text(
-                  category,
+                  catName(category),
                   style: const TextStyle(
                     fontSize: 21,
                     fontWeight: FontWeight.w700,
@@ -922,7 +923,7 @@ class ToolRow extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    tool.category,
+                    catName(tool.category),
                     style: TextStyle(fontSize: 13, color: context.vkMuted),
                   ),
                 ],
@@ -1003,7 +1004,7 @@ class CategoryPage extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              category,
+                              catName(category),
                               style: const TextStyle(
                                 fontSize: 26,
                                 fontWeight: FontWeight.w800,
@@ -1118,7 +1119,7 @@ class _ToolsPageState extends State<ToolsPage> {
                               border: Border.all(color: context.vkLine),
                             ),
                             child: Text(
-                              c == 'All' ? strings.all : c,
+                              c == 'All' ? strings.all : catName(c),
                               style: TextStyle(
                                 fontWeight: FontWeight.w600,
                                 color: filter == c
@@ -1343,7 +1344,7 @@ class _HistoryPageState extends State<HistoryPage> {
                                 border: Border.all(color: context.vkLine),
                               ),
                               child: Text(
-                                c == 'All' ? strings.all : c,
+                                c == 'All' ? strings.all : catName(c),
                                 style: TextStyle(
                                   fontWeight: FontWeight.w600,
                                   color: filter == c

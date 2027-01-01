@@ -468,3 +468,22 @@ const Map<String, String> kArabicToolNames = {
   'roman_numeral_converter': 'حوّل للأرقام الرومانية',
   'number_to_words_converter': 'حوّل الرقم لكلام',
 };
+
+const Map<String, String> kCatAr = {
+  'PDF': 'PDF',
+  'Image': 'صور',
+  'Video': 'فيديو',
+  'Audio': 'صوت',
+  'Archive & files': 'أرشيف وملفات',
+  'Text & writing': 'نصوص وكتابة',
+  'Developer & data': 'برمجة وبيانات',
+  'Units & converters': 'وحدات وتحويلات',
+  'QR & barcode': 'QR وباركود',
+  'Security & privacy': 'أمان وخصوصية',
+  'OCR & scanning': 'OCR ومسح',
+  'Office & documents': 'أوفيس ومستندات',
+  'Color & design': 'ألوان وتصميم',
+  'Math, date & time': 'حساب وتاريخ ووقت',
+};
+
+String catName(String c) => kCatAr[c] ?? c;

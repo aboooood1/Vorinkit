@@ -5,6 +5,7 @@ import '../core/i18n.dart';
 import '../core/registry_data.dart';
 import '../core/store.dart';
 import 'packs.dart' show isPackToolId;
+import '../core/arabic_names.dart';
 import 'theme.dart';
 
 /// Called with the chosen tool plus whatever was shared. [filePath] is
@@ -199,7 +200,7 @@ Future<void> showShareChooser(
                                     ),
                                   ),
                                   Text(
-                                    tool.category,
+                                    catName(tool.category),
                                     style: TextStyle(
                                       fontSize: 13,
                                       color: sheetContext.vkMuted,
