@@ -36,14 +36,32 @@ jobs:
           echo "ANDROID_HOME=$ANDROID_HOME"
           ls "$ANDROID_HOME/ndk" 2>/dev/null || true
 
+      - name: Fetch LAME 3.100 sources (LGPL-2.0+)
+        run: |
+          mkdir -p third_party
+          curl -fsSL --retry 3 -o /tmp/lame.tar.gz \
+            https://downloads.sourceforge.net/project/lame/lame/3.100/lame-3.100.tar.gz
+          echo "ddfe36cab873794038ae2c1210557ad34857a4b6bdc515785d1da9e175b1da1e  /tmp/lame.tar.gz" | sha256sum -c -
+          tar xzf /tmp/lame.tar.gz -C third_party
+          ls third_party/lame-3.100/libmp3lame/lame.c
+
       - name: Install dependencies
         run: flutter pub get
 
       - name: Build release APK (simple flavor)
         run: flutter build apk --release --flavor simple
 
-      - name: List APKs
-        run: ls -lh build/app/outputs/flutter-apk/
+      - name: Inspect APK
+        run: |
+          APK=build/app/outputs/flutter-apk/app-simple-release.apk
+          ls -l "$APK"
+          sha256sum "$APK"
+          echo "--- 25 largest entries ---"
+          unzip -l "$APK" | sort -k1 -n -r | head -25
+          echo "--- native libraries ---"
+          unzip -l "$APK" | grep -E 'lib/.*\.so' | sort -k1 -n -r
+          echo "--- total flutter_assets bytes ---"
+          unzip -l "$APK" | awk '/assets\/flutter_assets/ {s+=$1} END {print s}'
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
