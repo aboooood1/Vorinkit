@@ -13,7 +13,6 @@ import '../core/kinds.dart';
 import 'theme.dart';
 import 'tool_screen.dart';
 import 'about_privacy.dart';
-import 'ad_banner.dart';
 import 'outputs.dart';
 import 'packs.dart';
 import 'share_chooser.dart';
