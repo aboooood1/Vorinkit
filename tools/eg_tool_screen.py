@@ -230,7 +230,32 @@ def patch_categories():
         print(rel, 'category labels localised')
 
 
+AR_TIPS = [
+    'حط نجمة على أي أداة وهتلاقيها في المفضلة على الرئيسية.',
+    'قبل ما تشارك صورة، امسح مكانها بأداة إزالة بيانات EXIF.',
+    'نتايجك الأخيرة في السجل، وتقدر تشغّل الأداة تاني من هناك.',
+    'زر + تحت بيفتح الأدوات اللي استخدمتها ويلزق نص من الحافظة.',
+    'ملفات النتايج بتتحفظ في المخرجات؛ شاركها أو امسحها من هناك.',
+    'رتّب الأقسام أو خبّيها من الإعدادات عشان الرئيسية تبقى على مزاجك.',
+    'معظم الأدوات بتشتغل أوفلاين تمامًا؛ ملفاتك مش بتسيب الموبايل.',
+]
+
+
+def patch_tips():
+    p = ROOT / 'lib/core/i18n.dart'
+    s = p.read_text(encoding='utf-8')
+    i = s.find("'ar' => const [")
+    if i < 0:
+        print('tips: ar list not found')
+        return
+    j = s.find('],', i)
+    new = "'ar' => const [\n" + ''.join('      ' + repr(t) + ',\n' for t in AR_TIPS)
+    p.write_text(s[:i] + new + s[j:], encoding='utf-8')
+    print('tips: arabic list rewritten')
+
+
 if __name__ == '__main__':
     patch_desc()
     patch_ui()
     patch_categories()
+    patch_tips()
