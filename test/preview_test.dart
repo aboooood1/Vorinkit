@@ -65,6 +65,13 @@ Future<void> _pump(WidgetTester tester, Widget home) async {
 
 void main() {
   setUpAll(() async {
+    // The app listens to a native event channel for share-to-app intents;
+    // there is no platform side in a widget test, so answer it quietly.
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+      const MethodChannel('vorinkit/incoming_events'),
+      (call) async => null,
+    );
     // Arabic glyphs: the app's own fonts have none, so the Arabic face is
     // registered under the same family names as a fallback.
     await _font('Inter', ['assets/fonts/Inter.ttf', '/tmp/fonts/NotoNaskhArabic.ttf']);
