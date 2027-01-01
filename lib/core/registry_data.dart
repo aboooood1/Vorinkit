@@ -1,9 +1,18 @@
+import 'arabic_names.dart';
+
 // Generated from the 433-tool plan appendix. Do not edit by hand.
 class ToolDef {
   final String id;
-  final String name;
+  final String nameEnglish;
   final String category;
-  const ToolDef(this.id, this.name, this.category);
+  const ToolDef(this.id, this.nameEnglish, this.category);
+
+  /// Name shown in the UI: the Egyptian Arabic name from arabic_names.dart
+  /// with the English name kept underneath. Tool ids never change.
+  String get name {
+    final ar = kArabicToolNames[id];
+    return ar == null ? nameEnglish : '$ar\n$nameEnglish';
+  }
 }
 
 const List<String> kCategories = [

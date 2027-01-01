@@ -30,34 +30,34 @@ class VkStrings {
   String get searchHint => _pick(
     'Search 433 tools · 2 need AI pack',
     '433 ٹولز تلاش کریں · 2 کو AI پیک چاہیے',
-    'ابحث في 433 أداة · أداتان تحتاجان حزمة الذكاء الاصطناعي',
+    'دوّر في 433 أداة · اتنين محتاجين حزمة AI',
   );
   String get searchToolsHint =>
-      _pick('Search tools', 'ٹولز تلاش کریں', 'ابحث في الأدوات');
+      _pick('Search tools', 'ٹولز تلاش کریں', 'دوّر على أداة');
   String get private => _pick('Private', 'نجی', 'خاص');
   String get favorites => _pick('FAVORITES', 'پسندیدہ', 'المفضلة');
   String get allTools => _pick('All tools', 'تمام ٹولز', 'كل الأدوات');
   String get all => _pick('All', 'تمام', 'الكل');
-  String get clearAll => _pick('Clear all', 'سب صاف کریں', 'مسح الكل');
-  String get clear => _pick('Clear', 'صاف کریں', 'مسح');
-  String get keep => _pick('Keep', 'رکھیں', 'إبقاء');
+  String get clearAll => _pick('Clear all', 'سب صاف کریں', 'امسح الكل');
+  String get clear => _pick('Clear', 'صاف کریں', 'امسح');
+  String get keep => _pick('Keep', 'رکھیں', 'سيبها');
   String get cancel => _pick('Cancel', 'منسوخ', 'إلغاء');
-  String get delete => _pick('Delete', 'حذف کریں', 'حذف');
+  String get delete => _pick('Delete', 'حذف کریں', 'امسح');
   String get back => _pick('Back', 'واپس', 'رجوع');
-  String get close => _pick('Close', 'بند کریں', 'إغلاق');
-  String get next => _pick('Next', 'اگلا', 'التالي');
-  String get skip => _pick('Skip', 'چھوڑیں', 'تخطي');
-  String get getStarted => _pick('Get started', 'شروع کریں', 'ابدأ الآن');
+  String get close => _pick('Close', 'بند کریں', 'اقفل');
+  String get next => _pick('Next', 'اگلا', 'اللي بعده');
+  String get skip => _pick('Skip', 'چھوڑیں', 'عدّي');
+  String get getStarted => _pick('Get started', 'شروع کریں', 'يلا نبدأ');
   String get newTask => _pick('New task', 'نیا کام', 'مهمة جديدة');
   String get recent => _pick('RECENT', 'حالیہ', 'الأخيرة');
   String get toolsOffline => _pick(
     '433 tools · 2 need AI pack download',
     '433 ٹولز · 2 کو AI پیک ڈاؤن لوڈ چاہیے',
-    '433 أداة · أداتان تحتاجان تنزيل حزمة الذكاء الاصطناعي',
+    '433 أداة · اتنين محتاجين تنزيل حزمة AI',
   );
   String get headlineA => _pick('Every tool.\n', 'ہر ٹول۔\n', 'كل أداة.\n');
   String get headlineB =>
-      _pick('On your phone.', 'آپ کے فون پر۔', 'على هاتفك.');
+      _pick('On your phone.', 'آپ کے فون پر۔', 'على موبايلك.');
   String homeSubtitle(bool ads) => ads
       ? _pick(
           'Tools work on your phone; ads need internet, and the AI pack downloads from its official model sources only when you tap Download. Speech tools may use your phone maker’s service. Files are never uploaded.',
@@ -81,7 +81,7 @@ class VkStrings {
     '$n ٹولز · آپ کے فون پر',
     '$n أداة · على هاتفك',
   );
-  String get clearSearch => _pick('Clear search', 'تلاش صاف کریں', 'مسح البحث');
+  String get clearSearch => _pick('Clear search', 'تلاش صاف کریں', 'امسح البحث');
   String favoriteTool(String name, bool fav) => fav
       ? _pick(
           'Remove $name from favorites',
@@ -95,12 +95,12 @@ class VkStrings {
         );
 
   // Tool of the day / tip / packs note
-  String get toolOfDay => _pick('Tool of the day', 'آج کا ٹول', 'أداة اليوم');
+  String get toolOfDay => _pick('Tool of the day', 'آج کا ٹول', 'أداة النهاردة');
   String get tipLabel => _pick('Tip', 'مشورہ', 'نصيحة');
   String get packsNote => _pick(
     '2 AI tools need the AI pack download (9.4 MB) — get it here',
     '2 AI ٹولز کے لیے AI پیک ڈاؤن لوڈ (9.4 MB) چاہیے — یہاں سے لیں',
-    'أداتا ذكاء اصطناعي تحتاجان تنزيل حزمة الذكاء الاصطناعي (9.4 MB) — احصل عليها هنا',
+    'اتنين أدوات AI محتاجين تنزيل الحزمة (9.4 MB) — نزّلها من هنا',
   );
 
   List<String> get tips => switch (lang) {
@@ -137,35 +137,35 @@ class VkStrings {
   String get historySubtitle => _pick(
     'Kept only on this phone. Delete anything, any time.',
     'صرف اس فون پر محفوظ۔ کچھ بھی، کبھی بھی حذف کریں۔',
-    'محفوظ على هذا الهاتف فقط. احذف أي شيء في أي وقت.',
+    'محفوظ على الموبايل ده بس. امسح أي حاجة وقت ما تحب.',
   );
   String get historyEmpty => _pick(
     'Nothing yet. Finished tools will appear here.',
     'ابھی کچھ نہیں۔ مکمل ٹولز یہاں نظر آئیں گے۔',
-    'لا شيء بعد. ستظهر الأدوات المنتهية هنا.',
+    'لسه مفيش حاجة. الأدوات اللي تخلص هتظهر هنا.',
   );
   String get searchHistoryHint =>
-      _pick('Search history', 'ہسٹری تلاش کریں', 'ابحث في السجل');
+      _pick('Search history', 'ہسٹری تلاش کریں', 'دوّر في السجل');
   String get scannedCodes =>
-      _pick('Scanned codes', 'اسکین شدہ کوڈز', 'الرموز الممسوحة');
+      _pick('Scanned codes', 'اسکین شدہ کوڈز', 'الأكواد اللي اتقرت');
   String get clearScans =>
-      _pick('Clear scans', 'اسکین صاف کریں', 'مسح عمليات المسح');
+      _pick('Clear scans', 'اسکین صاف کریں', 'امسح السكانات');
   String get clearHistoryTitle =>
-      _pick('Clear all history?', 'ساری ہسٹری صاف کریں؟', 'مسح كل السجل؟');
+      _pick('Clear all history?', 'ساری ہسٹری صاف کریں؟', 'نمسح كل السجل؟');
   String get clearHistoryBody => _pick(
     'Tool history on this phone will be deleted.',
     'اس فون کی ٹول ہسٹری حذف ہو جائے گی۔',
-    'سيُحذف سجل الأدوات على هذا الهاتف.',
+    'سجل الأدوات اللي على الموبايل ده هيتشال.',
   );
   String get deleteEntry =>
-      _pick('Delete entry', 'اندراج حذف کریں', 'حذف الإدخال');
-  String get copyScan => _pick('Copy scan', 'اسکین کاپی کریں', 'نسخ المسح');
-  String get deleteScan => _pick('Delete scan', 'اسکین حذف کریں', 'حذف المسح');
-  String get today => _pick('Today', 'آج', 'اليوم');
+      _pick('Delete entry', 'اندراج حذف کریں', 'امسح العنصر');
+  String get copyScan => _pick('Copy scan', 'اسکین کاپی کریں', 'انسخ السكان');
+  String get deleteScan => _pick('Delete scan', 'اسکین حذف کریں', 'امسح السكان');
+  String get today => _pick('Today', 'آج', 'النهاردة');
   String get noHistoryMatch => _pick(
     'No history matches your search or filter.',
     'آپ کی تلاش یا فلٹر سے کوئی ہسٹری نہیں ملی۔',
-    'لا يوجد سجل يطابق بحثك أو عامل التصفية.',
+    'مفيش سجل مطابق لبحثك أو الفلتر.',
   );
 
   // Settings
@@ -173,22 +173,22 @@ class VkStrings {
   String get themeSubtitle => _pick(
     'System, light or dark ember glass',
     'سسٹم، ہلکی یا گہری ایمبَر گلاس',
-    'النظام أو فاتح أو داكن',
+    'النظام أو فاتح أو غامق',
   );
   String get themeSystem => _pick('System', 'سسٹم', 'النظام');
   String get themeLight => _pick('Light', 'ہلکی', 'فاتح');
-  String get themeDark => _pick('Dark', 'گہری', 'داكن');
+  String get themeDark => _pick('Dark', 'گہری', 'غامق');
   String get language => _pick('Language', 'زبان', 'اللغة');
   String get languageSubtitle => _pick(
     'App screens in English, Urdu or Arabic. Tool names stay in English for now.',
     'ایپ کی اسکرینیں انگریزی، اردو یا عربی میں۔ ٹولز کے نام فی الحال انگریزی میں رہیں گے۔',
-    'شاشات التطبيق بالإنجليزية أو الأردية أو العربية. تبقى أسماء الأدوات بالإنجليزية حاليًا.',
+    'شاشات التطبيق بالإنجليزي أو الأردي أو العربي. أسماء الأدوات بالعربي وتحتها الإنجليزي.',
   );
   String get haptics => _pick('Haptic ticks', 'ہیپٹک ٹکس', 'اهتزاز اللمس');
   String get hapticsSubtitle => _pick(
     'Small vibration on taps',
     'ٹیپ پر ہلکی وائبریشن',
-    'اهتزاز خفيف عند اللمس',
+    'اهتزازة خفيفة مع اللمس',
   );
   String get uiSounds => _pick('UI sounds', 'UI آوازیں', 'أصوات الواجهة');
   String get uiSoundsSubtitle => _pick(
@@ -197,44 +197,44 @@ class VkStrings {
     'نقرة خفيفة عند تبديل التبويبات أو فتح الأدوات',
   );
   String get reduceMotion =>
-      _pick('Reduce motion', 'حرکت کم کریں', 'تقليل الحركة');
+      _pick('Reduce motion', 'حرکت کم کریں', 'قلّل الحركة');
   String get reduceMotionSubtitle =>
-      _pick('Calmer animations', 'پُرسکون اینیمیشنز', 'رسوم متحركة أهدأ');
+      _pick('Calmer animations', 'پُرسکون اینیمیشنز', 'أنيميشن أهدى');
   String get outputs => _pick('Outputs', 'آؤٹ پٹس', 'المخرجات');
   String get outputsSubtitle => _pick(
     'Result files saved on this phone',
     'اس فون پر محفوظ نتائج کی فائلیں',
-    'ملفات النتائج المحفوظة على هذا الهاتف',
+    'ملفات النتايج المحفوظة على الموبايل',
   );
-  String get packs => _pick('Extra packs', 'اضافی پیکس', 'الحزم الإضافية');
+  String get packs => _pick('Extra packs', 'اضافی پیکس', 'حزم إضافية');
   String get packsSubtitle => _pick(
     'AI pack (9.4 MB) downloads on tap; Media and Archive are built in',
     'AI پیک (9.4 MB) دبانے پر ڈاؤن لوڈ ہوتا ہے؛ میڈیا اور آرکائیو شامل ہیں',
-    'حزمة الذكاء الاصطناعي (9.4 MB) تُنزَّل عند الضغط؛ الوسائط والأرشيف مضمّنان',
+    'حزمة AI (9.4 MB) تتنزّل لما تضغط؛ الوسائط والأرشيف جوه التطبيق',
   );
   String get customizeHome =>
-      _pick('Customize Home', 'ہوم اپنی مرضی کا بنائیں', 'تخصيص الرئيسية');
+      _pick('Customize Home', 'ہوم اپنی مرضی کا بنائیں', 'ظبّط الرئيسية');
   String get customizeHomeSubtitle => _pick(
     'Reorder or hide categories',
     'زمرے اوپر نیچے کریں یا چھپائیں',
-    'رتّب الفئات أو أخفِها',
+    'رتّب الأقسام أو خبّيها',
   );
   String get privacyPolicy =>
       _pick('Privacy policy', 'پرائیویسی پالیسی', 'سياسة الخصوصية');
   String get privacyPolicySubtitle => _pick(
     'How your files and data are handled',
     'آپ کی فائلیں اور ڈیٹا کیسے سنبھالا جاتا ہے',
-    'كيف تُعالج ملفاتك وبياناتك',
+    'بيتعامل إزاي مع ملفاتك وبياناتك',
   );
   String get privacyOptions =>
       _pick('Privacy options', 'پرائیویسی آپشنز', 'خيارات الخصوصية');
   String get privacyOptionsSubtitle => _pick(
     'Ad consent choices',
     'اشتہار کی رضامندی کے انتخاب',
-    'خيارات موافقة الإعلانات',
+    'اختيارات موافقة الإعلانات',
   );
   String get about =>
-      _pick('About Vorinkit', 'Vorinkit کے بارے میں', 'حول Vorinkit');
+      _pick('About Vorinkit', 'Vorinkit کے بارے میں', 'عن Vorinkit');
   String get aboutSubtitle => _pick(
     'Version, tools and publisher',
     'ورژن، ٹولز اور ناشر',
@@ -261,10 +261,10 @@ class VkStrings {
   String get customizeNote => _pick(
     'Hidden categories disappear from Home and the Tools filter. Search still finds every tool.',
     'چھپے زمرے ہوم اور ٹولز فلٹر سے غائب ہو جاتے ہیں۔ تلاش پھر بھی ہر ٹول ڈھونڈ لیتی ہے۔',
-    'تختفي الفئات المخفية من الرئيسية وعامل تصفية الأدوات. يبقى البحث يجد كل أداة.',
+    'الأقسام المخبّية بتختفي من الرئيسية ومن فلتر الأدوات. البحث لسه بيلاقي كل أداة.',
   );
   String get reset =>
-      _pick('Reset to default', 'ڈیفالٹ پر واپس', 'إعادة التعيين');
+      _pick('Reset to default', 'ڈیفالٹ پر واپس', 'رجّع الافتراضي');
   String moveUp(String c) =>
       _pick('Move $c up', '$c اوپر کریں', 'نقل $c لأعلى');
   String moveDown(String c) =>
@@ -276,44 +276,44 @@ class VkStrings {
   String get outputsEmpty => _pick(
     'No output files yet. Results you create will appear here.',
     'ابھی کوئی آؤٹ پٹ فائل نہیں۔ آپ کے بنائے نتائج یہاں نظر آئیں گے۔',
-    'لا توجد ملفات مخرجات بعد. ستظهر نتائجك هنا.',
+    'لسه مفيش ملفات. النتايج اللي تعملها هتظهر هنا.',
   );
   String get outputsNote => _pick(
     'Kept only on this phone. Outputs older than 7 days are deleted automatically — save or share anything you want to keep.',
     'صرف اس فون پر محفوظ۔ 7 دن سے پرانی آؤٹ پٹس خود حذف ہو جاتی ہیں — جو رکھنا ہے اسے محفوظ یا شیئر کر لیں۔',
-    'محفوظة على هذا الهاتف فقط. تُحذف المخرجات الأقدم من 7 أيام تلقائيًا — احفظ أو شارك ما تريد الاحتفاظ به.',
+    'محفوظة على الموبايل ده بس. الملفات الأقدم من 7 أيام بتتمسح لوحدها — احفظ أو شارك أي حاجة عايزها.',
   );
   String totalStorage(String size, int n) => _pick(
     '$n file${n == 1 ? '' : 's'} · $size total',
     '$n فائلیں · کل $size',
     '$n ملف · $size إجمالًا',
   );
-  String get share => _pick('Share', 'شیئر کریں', 'مشاركة');
+  String get share => _pick('Share', 'شیئر کریں', 'شارك');
   String get openWith =>
-      _pick('Open / share', 'کھولیں / شیئر کریں', 'فتح / مشاركة');
-  String get saveCopy => _pick('Save a copy', 'کاپی محفوظ کریں', 'حفظ نسخة');
-  String get refresh => _pick('Refresh', 'تازہ کریں', 'تحديث');
+      _pick('Open / share', 'کھولیں / شیئر کریں', 'افتح / شارك');
+  String get saveCopy => _pick('Save a copy', 'کاپی محفوظ کریں', 'احفظ نسخة');
+  String get refresh => _pick('Refresh', 'تازہ کریں', 'حدّث');
   String get clearAllOutputsTitle => _pick(
     'Delete all outputs?',
     'ساری آؤٹ پٹس حذف کریں؟',
-    'حذف كل المخرجات؟',
+    'نمسح كل المخرجات؟',
   );
   String get clearAllOutputsBody => _pick(
     'Every result file in Outputs will be deleted from this phone. Copies you saved or shared elsewhere are untouched.',
     'آؤٹ پٹس کی ہر نتیجہ فائل اس فون سے حذف ہو جائے گی۔ جو کاپیاں آپ نے کہیں اور محفوظ یا شیئر کیں وہ محفوظ رہیں گی۔',
-    'سيُحذف كل ملف نتائج في المخرجات من هذا الهاتف. النسخ التي حفظتها أو شاركتها في مكان آخر لن تتأثر.',
+    'كل ملفات النتايج هتتشال من الموبايل ده. النسخ اللي حفظتها أو شاركتها في مكان تاني مش هتتأثر.',
   );
   String deleteFileTitle(String name) =>
       _pick('Delete $name?', '$name حذف کریں؟', 'حذف $name؟');
   String get deleteFileBody => _pick(
     'This output file will be deleted from this phone.',
     'یہ آؤٹ پٹ فائل اس فون سے حذف ہو جائے گی۔',
-    'سيُحذف ملف المخرجات هذا من هذا الهاتف.',
+    'ملف النتيجة ده هيتشال من الموبايل.',
   );
   String get outputsLoadError => _pick(
     'Could not read the outputs folder.',
     'آؤٹ پٹس فولڈر نہیں پڑھا جا سکا۔',
-    'تعذّرت قراءة مجلد المخرجات.',
+    'مش قادر أقرا فولدر المخرجات.',
   );
 
   // Packs
@@ -321,79 +321,79 @@ class VkStrings {
   String get packsIntro => _pick(
     'The AI pack (9.4 MB, two on-device models) downloads from its official model sources only when you tap Download, and every file is checked against its SHA-256 hash before it installs. Media and Archive tools are already built in — nothing to download for them.',
     'AI پیک (9.4 MB، فون پر چلنے والے دو ماڈلز) صرف تب اپنے سرکاری ماڈل ذرائع سے ڈاؤن لوڈ ہوتا ہے جب آپ ڈاؤن لوڈ دبائیں، اور ہر فائل انسٹال ہونے سے پہلے اس کے SHA-256 ہیش سے جانچی جاتی ہے۔ میڈیا اور آرکائیو ٹولز پہلے سے شامل ہیں — ان کے لیے کچھ ڈاؤن لوڈ نہیں کرنا۔',
-    'حزمة الذكاء الاصطناعي (9.4 MB، نموذجان على الجهاز) تُنزَّل من مصادر نماذجها الرسمية فقط عندما تضغط تنزيل، ويُتحقق من كل ملف ببصمة SHA-256 قبل تثبيته. أدوات الوسائط والأرشيف مضمّنة أصلًا — لا شيء لتنزيله لها.',
+    'حزمة AI (9.4 MB، موديلين على الجهاز) بتتنزّل من مصادرها الرسمية بس لما تضغط تنزيل، وكل ملف بيتشاف بصمة SHA-256 قبل ما يتثبّت. أدوات الوسائط والأرشيف جوه التطبيق أصلًا — مفيش حاجة تتنزّل.',
   );
   String get notAvailableYet =>
-      _pick('Not available yet', 'ابھی دستیاب نہیں', 'غير متاح بعد');
+      _pick('Not available yet', 'ابھی دستیاب نہیں', 'لسه مش متاح');
   String get sizeTbd =>
-      _pick('Size TBD', 'سائز: ابھی طے ہونا ہے', 'الحجم: لم يُقرر بعد');
-  String get notifyMe => _pick('Notify me', 'مجھے بتائیں', 'أعلمني');
+      _pick('Size TBD', 'سائز: ابھی طے ہونا ہے', 'الحجم: لسه');
+  String get notifyMe => _pick('Notify me', 'مجھے بتائیں', 'بلّغني');
   String get notifyMeSubtitle => _pick(
     'Saved on this phone only — no account, nothing is sent.',
     'صرف اس فون پر محفوظ — کوئی اکاؤنٹ نہیں، کچھ بھیجا نہیں جاتا۔',
-    'يُحفظ على هذا الهاتف فقط — بلا حساب، ولا يُرسل شيء.',
+    'محفوظ على الموبايل ده بس — مفيش حساب، ومفيش حاجة بتتبعت.',
   );
   String packToolsCount(int n) =>
       _pick(n == 1 ? '1 tool' : '$n tools', '$n ٹولز', '$n أداة');
   String get toolsUnlocked =>
-      _pick('Tools in this pack', 'اس پیک کے ٹولز', 'أدوات هذه الحزمة');
+      _pick('Tools in this pack', 'اس پیک کے ٹولز', 'أدوات الحزمة دي');
 
-  String get aiPackName => _pick('AI pack', 'AI پیک', 'حزمة الذكاء الاصطناعي');
+  String get aiPackName => _pick('AI pack', 'AI پیک', 'حزمة AI');
   String get aiPackBlurb => _pick(
     'On-device AI models for background removal and real detail upscaling (9.4 MB download, once). Models run on the phone; photos are never uploaded.',
     'پس منظر ہٹانے اور اصل تفصیل بڑھانے کے لیے فون پر چلنے والے AI ماڈلز (9.4 MB ڈاؤن لوڈ، ایک بار)۔ ماڈلز فون پر چلتے ہیں؛ تصاویر کبھی اپ لوڈ نہیں ہوتیں۔',
-    'نماذج ذكاء اصطناعي على الجهاز لإزالة الخلفية وتكبير التفاصيل الحقيقية (تنزيل 9.4 MB مرة واحدة). تعمل النماذج على الهاتف؛ لا تُرفع الصور أبدًا.',
+    'موديلات AI على الجهاز لشيل الخلفية وتكبير التفاصيل الحقيقية (تنزيل 9.4 MB مرة واحدة). بتشتغل على الموبايل؛ الصور مش بتترفع.',
   );
   String get mediaPackName => _pick('Media pack', 'میڈیا پیک', 'حزمة الوسائط');
   String get mediaPackBlurb => _pick(
     'Video and audio converting/editing is built in, using your phone\'s own codecs plus the LAME MP3 encoder. Nothing to download. A few formats depend on your phone (HEVC/WebM/AVI) and the app says so plainly.',
     'ویڈیو اور آڈیو بدلنا/ایڈٹ کرنا ایپ میں شامل ہے، فون کے اپنے کوڈیکس اور LAME MP3 انکوڈر کے ساتھ۔ کچھ ڈاؤن لوڈ نہیں کرنا۔ چند فارمیٹس فون پر منحصر ہیں (HEVC/WebM/AVI) اور ایپ صاف بتاتی ہے۔',
-    'تحويل وتحرير الفيديو والصوت مضمّن في التطبيق باستخدام ترميزات هاتفك ومشفّر LAME MP3. لا شيء للتنزيل. بعض الصيغ تعتمد على الهاتف (HEVC/WebM/AVI) ويخبرك التطبيق بوضوح.',
+    'تحويل وتعديل الفيديو والصوت جوه التطبيق، بترميزات موبايلك ومعاه مشفّر LAME MP3. مفيش حاجة تتنزّل. شوية صيغ بتعتمد على موبايلك (HEVC/WebM/AVI) والتطبيق بيقولها بصراحة.',
   );
   String get archivePackName =>
       _pick('Archive pack', 'آرکائیو پیک', 'حزمة الأرشيف');
   String get archivePackBlurb => _pick(
     '7z extraction is built into the app itself, so there is nothing to download for it. ZIP, TAR and GZIP extraction work too.',
     '7z کھولنا ایپ کے اندر شامل ہے، اس لیے اس کے لیے کچھ ڈاؤن لوڈ نہیں کرنا۔ ZIP، TAR اور GZIP کھولنا بھی کام کرتا ہے۔',
-    'استخراج 7z مضمّن في التطبيق نفسه، فلا شيء لتنزيله له. استخراج ZIP وTAR وGZIP يعمل أيضًا.',
+    'فكّ 7z جوه التطبيق نفسه، فمفيش حاجة تتنزّل. فكّ ZIP وTAR وGZIP شغال كمان.',
   );
   String get includedInApp =>
-      _pick('Included in app', 'ایپ میں شامل', 'مضمّن في التطبيق');
+      _pick('Included in app', 'ایپ میں شامل', 'جوه التطبيق');
   String get packNotPublished =>
-      _pick('Not published yet', 'ابھی شائع نہیں ہوا', 'لم يُنشر بعد');
+      _pick('Not published yet', 'ابھی شائع نہیں ہوا', 'لسه مش منشورة');
   String get packNotPublishedNote => _pick(
     'This pack is not published yet, so there is nothing to download today. No size is promised until it is published.',
     'یہ پیک ابھی شائع نہیں ہوا، اس لیے آج ڈاؤن لوڈ کرنے کو کچھ نہیں۔ شائع ہونے تک کوئی سائز وعدہ نہیں۔',
-    'هذه الحزمة لم تُنشر بعد، فلا شيء لتنزيله اليوم. لا يُوعد بأي حجم حتى تُنشر.',
+    'الحزمة دي لسه مش منشورة، فمفيش حاجة تتنزّل النهاردة. مفيش وعد بحجم لحد ما تتنشر.',
   );
   String get packAvailable => _pick('Available', 'دستیاب', 'متاح');
-  String get packInstalled => _pick('Installed', 'انسٹال شدہ', 'مثبّت');
+  String get packInstalled => _pick('Installed', 'انسٹال شدہ', 'متثبّت');
   String get packUpdateAvailable =>
-      _pick('Update available', 'اپڈیٹ دستیاب', 'يوجد تحديث');
-  String get downloadPack => _pick('Download', 'ڈاؤن لوڈ کریں', 'تنزيل');
-  String get updatePack => _pick('Update', 'اپڈیٹ کریں', 'تحديث');
+      _pick('Update available', 'اپڈیٹ دستیاب', 'فيه تحديث');
+  String get downloadPack => _pick('Download', 'ڈاؤن لوڈ کریں', 'نزّل');
+  String get updatePack => _pick('Update', 'اپڈیٹ کریں', 'حدّث');
   String get importPack =>
-      _pick('Import pack file', 'پیک فائل درآمد کریں', 'استيراد ملف حزمة');
+      _pick('Import pack file', 'پیک فائل درآمد کریں', 'استورد ملف حزمة');
   String get importPackNote => _pick(
     'Already have the pack files? Import a zip containing the two AI model files (u2netp.onnx and realesr-general-x4v3.onnx) from your files instead — each model is hash-checked.',
     'پیک فائلیں پہلے سے موجود ہیں؟ دو AI ماڈل فائلوں (u2netp.onnx اور realesr-general-x4v3.onnx) والی zip اپنی فائلوں سے درآمد کریں — ہر ماڈل ہیش سے جانچا جاتا ہے۔',
-    'لديك ملفات الحزمة من قبل؟ استورد ملف zip يحتوي على ملفي نموذج الذكاء الاصطناعي (u2netp.onnx وrealesr-general-x4v3.onnx) من ملفاتك — يُتحقق من بصمة كل نموذج.',
+    'معاك ملفات الحزمة؟ استورد zip فيه ملفي موديل AI (u2netp.onnx وrealesr-general-x4v3.onnx) من ملفاتك — كل موديل بيتشاف بصمته.',
   );
   String get cancelDownload =>
-      _pick('Cancel download', 'ڈاؤن لوڈ منسوخ کریں', 'إلغاء التنزيل');
+      _pick('Cancel download', 'ڈاؤن لوڈ منسوخ کریں', 'إلغي التنزيل');
   String downloadingPercent(int percent) => _pick(
     'Downloading… $percent%',
     'ڈاؤن لوڈ ہو رہا ہے… $percent٪',
     'جارٍ التنزيل… $percent٪',
   );
   String get installingPack =>
-      _pick('Installing…', 'انسٹال ہو رہا ہے…', 'جارٍ التثبيت…');
+      _pick('Installing…', 'انسٹال ہو رہا ہے…', 'بيتثبّت…');
   String get checkingPacks => _pick(
     'Checking for packs…',
     'پیکس دیکھے جا رہے ہیں…',
-    'جارٍ التحقق من الحزم…',
+    'بيتأكد من الحزم…',
   );
-  String get checkAgain => _pick('Check again', 'دوبارہ دیکھیں', 'تحقق مجددًا');
+  String get checkAgain => _pick('Check again', 'دوبارہ دیکھیں', 'جرّب تاني');
   String packVersionLabel(String v) =>
       _pick('Version $v', 'ورژن $v', 'الإصدار $v');
   String packInstalledLabel(String v, String size) => _pick(
@@ -414,7 +414,7 @@ class VkStrings {
   String get packReadyNote => _pick(
     'Installed and ready — its tools run on this phone. Delete it any time to free the space.',
     'انسٹال اور تیار ہے — اس کے ٹولز اس فون پر چلتے ہیں۔ جگہ خالی کرنے کے لیے کسی بھی وقت حذف کریں۔',
-    'مثبّتة وجاهزة — أدواتها تعمل على هذا الهاتف. احذفها في أي وقت لتحرير المساحة.',
+    'متثبّتة وجاهزة — أدواتها بتشتغل على الموبايل. امسحها وقت ما تحب تفضي مساحة.',
   );
   String deletePackTitle(String name) =>
       _pick('Delete $name?', '$name حذف کریں؟', 'حذف $name؟');
@@ -428,7 +428,7 @@ class VkStrings {
   String get deletePackBody => _pick(
     'The downloaded pack data will be deleted from this phone. You can download it again later.',
     'ڈاؤن لوڈ شدہ پیک ڈیٹا اس فون سے حذف ہو جائے گا۔ آپ اسے بعد میں دوبارہ ڈاؤن لوڈ کر سکتے ہیں۔',
-    'ستُحذف بيانات الحزمة المنزّلة من هذا الهاتف. يمكنك تنزيلها مجددًا لاحقًا.',
+    'بيانات الحزمة هتتشال من الموبايل. تقدر تنزّلها تاني بعدين.',
   );
   String packDeleted(String name) =>
       _pick('$name deleted.', '$name حذف ہو گیا۔', 'حُذف $name.');
@@ -440,7 +440,7 @@ class VkStrings {
   String get unverifiedPackTitle => _pick(
     'Unverified pack file',
     'غیر تصدیق شدہ پیک فائل',
-    'ملف حزمة غير موثّق',
+    'ملف حزمة مش موثّق',
   );
   String unverifiedPackBody(String name, String version) => _pick(
     'Vorinkit has no known SHA-256 for $name $version, so this file\'s source cannot be verified. Only import packs you got from official sources.',
@@ -448,16 +448,16 @@ class VkStrings {
     'لا توجد لدى Vorinkit بصمة SHA-256 معروفة لـ $name $version، فلا يمكن التحقق من مصدر هذا الملف. استورد فقط الحزم التي حصلت عليها من مصادر رسمية.',
   );
   String get importAnyway =>
-      _pick('Import anyway', 'پھر بھی درآمد کریں', 'استيراد على أي حال');
+      _pick('Import anyway', 'پھر بھی درآمد کریں', 'استورد برضه');
   String get packErrorNotPublished => _pick(
     'That pack is not published yet, so there is nothing to download today.',
     'وہ پیک ابھی شائع نہیں ہوا، اس لیے آج ڈاؤن لوڈ کرنے کو کچھ نہیں۔',
-    'تلك الحزمة لم تُنشر بعد، فلا شيء لتنزيله اليوم.',
+    'الحزمة دي لسه مش منشورة، فمفيش حاجة تتنزّل النهاردة.',
   );
   String get packErrorNetwork => _pick(
     'Could not reach the download server. Check your internet connection and try again.',
     'ڈاؤن لوڈ سرور تک رسائی نہیں ہوئی۔ اپنا انٹرنیٹ دیکھیں اور دوبارہ کوشش کریں۔',
-    'تعذّر الوصول إلى خادم التنزيل. تحقق من اتصالك بالإنترنت وحاول مجددًا.',
+    'مش قادر أوصل لسيرفر التنزيل. اتأكد من النت وجرّب تاني.',
   );
   String packErrorHttp(int code) => _pick(
     'The download server returned HTTP $code. Try again later.',
@@ -467,32 +467,32 @@ class VkStrings {
   String get packErrorInvalidManifest => _pick(
     'The pack list could not be read, so nothing was downloaded.',
     'پیک فہرست پڑھی نہیں جا سکی، اس لیے کچھ ڈاؤن لوڈ نہیں ہوا۔',
-    'تعذّرت قراءة قائمة الحزم، فلم يُنزَّل شيء.',
+    'مش قادر أقرا قائمة الحزم، فمفيش حاجة اتنزّلت.',
   );
   String get packErrorHashMismatch => _pick(
     'The file failed its SHA-256 check, so it was not installed. It may be damaged or changed.',
     'فائل SHA-256 جانچ میں ناکام رہی، اس لیے انسٹال نہیں ہوئی۔ یہ خراب یا بدلی ہوئی ہو سکتی ہے۔',
-    'فشل الملف في فحص SHA-256، فلم يُثبَّت. قد يكون تالفًا أو معدّلًا.',
+    'الملف فشل في فحص SHA-256، فمش متثبّت. ممكن يكون تالف أو اتغيّر.',
   );
   String get packErrorInvalidPack => _pick(
     'That file is not a valid Vorinkit pack, so it was not installed.',
     'وہ فائل درست Vorinkit پیک نہیں، اس لیے انسٹال نہیں ہوئی۔',
-    'ذلك الملف ليس حزمة Vorinkit صالحة، فلم يُثبَّت.',
+    'الملف ده مش حزمة Vorinkit صالحة، فمش متثبّت.',
   );
   String get packErrorZipSlip => _pick(
     'That pack contains unsafe file paths, so it was not installed.',
     'اس پیک میں غیر محفوظ فائل راستے ہیں، اس لیے انسٹال نہیں ہوا۔',
-    'تحتوي تلك الحزمة على مسارات ملفات غير آمنة، فلم تُثبَّت.',
+    'الحزمة فيها مسارات ملفات مش آمنة، فمش متثبّتة.',
   );
   String get packErrorCancelled => _pick(
     'Download cancelled. Nothing was installed.',
     'ڈاؤن لوڈ منسوخ ہو گیا۔ کچھ انسٹال نہیں ہوا۔',
-    'أُلغي التنزيل. لم يُثبَّت شيء.',
+    'التنزيل اتلغى. مفيش حاجة اتثبّتت.',
   );
   String get packErrorIo => _pick(
     'Something went wrong saving the pack on this phone. Check free storage and try again.',
     'اس فون پر پیک محفوظ کرنے میں مسئلہ ہوا۔ خالی جگہ دیکھیں اور دوبارہ کوشش کریں۔',
-    'حدث خطأ أثناء حفظ الحزمة على هذا الهاتف. تحقق من المساحة الحرة وحاول مجددًا.',
+    'حصلت مشكلة وإحنا بنحفظ الحزمة على الموبايل. اتأكد من المساحة الفاضية وجرّب تاني.',
   );
 
   // Share chooser
@@ -501,7 +501,7 @@ class VkStrings {
   String get shareSubtitle => _pick(
     'Pick what to do with what you shared. It stays on your phone.',
     'منتخب کریں شیئر کی گئی چیز کے ساتھ کیا کرنا ہے۔ یہ آپ کے فون پر ہی رہتی ہے۔',
-    'اختر ما تفعله بما شاركته. يبقى على هاتفك.',
+    'اختار تعمل إيه باللي شاركته. بيفضل على موبايلك.',
   );
   String fileReady(String name) => _pick(
     'File ready: $name — pick it in the tool',
@@ -513,7 +513,7 @@ class VkStrings {
   String get splashTagline => _pick(
     '433 tools. On your phone.',
     '433 ٹولز۔ آپ کے فون پر۔',
-    '433 أداة. على هاتفك.',
+    '433 أداة. على موبايلك.',
   );
 
   /// (title, body) per onboarding page.

@@ -30,7 +30,7 @@ class Store extends ChangeNotifier {
   bool haptics = true;
   bool reducedMotion = false;
   bool onboarded = false;
-  String language = 'en'; // 'en' | 'ur' | 'ar' (chrome only; see i18n.dart)
+  String language = 'ar'; // 'en' | 'ur' | 'ar' (chrome only; see i18n.dart)
   bool uiSounds = false;
   List<String> categoryOrder = []; // empty = registry default order
   Set<String> hiddenCategories = {};
@@ -74,7 +74,7 @@ class Store extends ChangeNotifier {
     reducedMotion = _bool('reducedMotion') ?? false;
     onboarded = _bool('onboarded') ?? false;
     final lang = _str('language');
-    language = const {'en', 'ur', 'ar'}.contains(lang) ? lang! : 'en';
+    language = const {'en', 'ur', 'ar'}.contains(lang) ? lang! : 'ar';
     uiSounds = _bool('uiSounds') ?? false;
     categoryOrder = _strList('categoryOrder');
     hiddenCategories = _strList('hiddenCategories').toSet();
