@@ -449,7 +449,8 @@ class _HomePageState extends State<HomePage> {
             children: [
               const AppMark(size: 46),
               const SizedBox(width: 13),
-              Column(
+              Expanded(
+                child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
@@ -467,6 +468,7 @@ class _HomePageState extends State<HomePage> {
                     style: TextStyle(color: context.vkMuted, fontSize: 13),
                   ),
                 ],
+              ),
               ),
               const Spacer(),
               Glass(
