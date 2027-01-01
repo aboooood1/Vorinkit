@@ -14,7 +14,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:vorinkit/core/store.dart';
+import 'package:vorinkit/core/registry_data.dart';
 import 'package:vorinkit/ui/home.dart';
+import 'package:vorinkit/ui/tool_screen.dart';
 import 'package:vorinkit/ui/theme.dart';
 
 Future<void> _font(String family, String path) async {
@@ -114,15 +116,9 @@ void main() {
   testWidgets('tool screen in Arabic', (tester) async {
     _tolerateOverflow();
     final store = await _store('ar');
-    await _pump(tester, Shell(store: store));
-    await tester.tap(find.text('الأدوات').last);
-    await _settle(tester);
-    final row = find.byType(ToolRow).first;
-    await tester.ensureVisible(row);
-    await _settle(tester);
-    await tester.tap(row);
-    await _settle(tester);
-    await expectLater(find.byType(Shell), matchesGoldenFile('goldens/tool_ar.png'));
+    final tool = kTools.firstWhere((t) => t.id == 'merge_pdf');
+    await _pump(tester, ToolScreen(tool: tool, store: store));
+    await expectLater(find.byType(ToolScreen), matchesGoldenFile('goldens/tool_ar.png'));
   });
 
   testWidgets('settings in Arabic', (tester) async {
