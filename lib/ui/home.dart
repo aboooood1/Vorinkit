@@ -470,7 +470,6 @@ class _HomePageState extends State<HomePage> {
                 ],
               ),
               ),
-              const Spacer(),
               Glass(
                 radius: 20,
                 padding: const EdgeInsets.symmetric(
