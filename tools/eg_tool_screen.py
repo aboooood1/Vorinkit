@@ -180,6 +180,57 @@ def patch_ui():
         print(rel, 'literals swapped:', n)
 
 
+CAT_AR = {
+    'PDF': 'PDF',
+    'Image': 'صور',
+    'Video': 'فيديو',
+    'Audio': 'صوت',
+    'Archive & files': 'أرشيف وملفات',
+    'Text & writing': 'نصوص وكتابة',
+    'Developer & data': 'برمجة وبيانات',
+    'Units & converters': 'وحدات وتحويلات',
+    'QR & barcode': 'QR وباركود',
+    'Security & privacy': 'أمان وخصوصية',
+    'OCR & scanning': 'OCR ومسح',
+    'Office & documents': 'أوفيس ومستندات',
+    'Color & design': 'ألوان وتصميم',
+    'Math, date & time': 'حساب وتاريخ ووقت',
+}
+
+
+def patch_categories():
+    names = ROOT / 'lib/core/arabic_names.dart'
+    s = names.read_text(encoding='utf-8')
+    if 'catName' not in s:
+        lines = ['', 'const Map<String, String> kCatAr = {']
+        for en, ar in CAT_AR.items():
+            lines.append("  '%s': '%s'," % (en.replace("'", "\\'"), ar))
+        lines += ['};', '', "String catName(String c) => kCatAr[c] ?? c;", '']
+        s = s.rstrip() + '\n' + '\n'.join(lines)
+        names.write_text(s, encoding='utf-8')
+    for rel in ('lib/ui/home.dart', 'lib/ui/share_chooser.dart'):
+        p = ROOT / rel
+        s = p.read_text(encoding='utf-8')
+        if "core/arabic_names.dart" not in s:
+            s = s.replace("import 'theme.dart';",
+                          "import '../core/arabic_names.dart';\nimport 'theme.dart';", 1)
+        out = []
+        for line in s.split('\n'):
+            st = line.strip()
+            ind = line[: len(line) - len(line.lstrip())]
+            if st == 'tool.category,':
+                out.append(ind + 'catName(tool.category),')
+            elif st == 'category,':
+                out.append(ind + 'catName(category),')
+            elif st == "c == 'All' ? strings.all : c,":
+                out.append(ind + "c == 'All' ? strings.all : catName(c),")
+            else:
+                out.append(line)
+        p.write_text('\n'.join(out), encoding='utf-8')
+        print(rel, 'category labels localised')
+
+
 if __name__ == '__main__':
     patch_desc()
     patch_ui()
+    patch_categories()
