@@ -1,6 +1,12 @@
 // Renders the real app screens off-device so the Arabic layout can be
 // inspected without a phone: the same widgets, the same strings, the same
-// fonts. Run with `flutter test --update-goldens test/preview_test.dart`.
+// layout engine. Run with `flutter test --update-goldens test/preview_test.dart`.
+//
+// The app's own fonts (Inter, Space Grotesk) carry no Arabic glyphs. On a
+// phone Android falls back to its Arabic system font; here there is no system
+// font, so Noto Naskh Arabic is registered under the same family names the app
+// asks for. Latin text therefore renders in Noto rather than Inter, which is
+// the price of seeing the Arabic at all in this harness.
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -11,27 +17,16 @@ import 'package:vorinkit/core/store.dart';
 import 'package:vorinkit/ui/home.dart';
 import 'package:vorinkit/ui/theme.dart';
 
-Future<void> _font(String family, List<String> paths) async {
-  final loader = FontLoader(family);
-  var added = 0;
-  for (final p in paths) {
-    final f = File(p);
-    if (f.existsSync()) {
-      loader.addFont(Future.value(f.readAsBytesSync().buffer.asByteData()));
-      added++;
-    }
+Future<void> _font(String family, String path) async {
+  final f = File(path);
+  if (!f.existsSync()) {
+    // ignore: avoid_print
+    print('MISSING FONT $path');
+    return;
   }
-  if (added > 0) await loader.load();
-}
-
-Future<Store> _store(String lang) async {
-  SharedPreferences.setMockInitialValues({
-    'language': lang,
-    'onboarded': true,
-  });
-  final s = Store();
-  await s.load();
-  return s;
+  final loader = FontLoader(family)
+    ..addFont(Future.value(f.readAsBytesSync().buffer.asByteData()));
+  await loader.load();
 }
 
 /// Overflow shows up in the render as the yellow/black stripe; record it
@@ -50,6 +45,16 @@ void _tolerateOverflow() {
   addTearDown(() => FlutterError.onError = original);
 }
 
+Future<Store> _store(String lang) async {
+  SharedPreferences.setMockInitialValues({
+    'language': lang,
+    'onboarded': true,
+  });
+  final s = Store();
+  await s.load();
+  return s;
+}
+
 Future<void> _pump(WidgetTester tester, Widget home) async {
   tester.view.physicalSize = const Size(1080, 2340);
   tester.view.devicePixelRatio = 3.0;
@@ -63,20 +68,22 @@ Future<void> _pump(WidgetTester tester, Widget home) async {
   await tester.pump(const Duration(milliseconds: 600));
 }
 
+Future<void> _settle(WidgetTester tester) async {
+  await tester.pump(const Duration(milliseconds: 500));
+  await tester.pump(const Duration(milliseconds: 500));
+}
+
 void main() {
   setUpAll(() async {
-    // The app listens to a native event channel for share-to-app intents;
-    // there is no platform side in a widget test, so answer it quietly.
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
       const MethodChannel('vorinkit/incoming_events'),
       (call) async => null,
     );
-    // Arabic glyphs: the app's own fonts have none, so the Arabic face is
-    // registered under the same family names as a fallback.
-    await _font('Inter', ['assets/fonts/Inter.ttf', '/tmp/fonts/NotoNaskhArabic.ttf']);
-    await _font('SpaceGrotesk',
-        ['assets/fonts/SpaceGrotesk.ttf', '/tmp/fonts/NotoNaskhArabic.ttf']);
+    // One face for every family the app asks for, so no glyph is ever tofu.
+    for (final family in ['Inter', 'SpaceGrotesk', 'Roboto', 'Ahem']) {
+      await _font(family, '/tmp/fonts/NotoNaskhArabic.ttf');
+    }
   });
 
   testWidgets('home in Arabic', (tester) async {
@@ -91,9 +98,28 @@ void main() {
     final store = await _store('ar');
     await _pump(tester, Shell(store: store));
     await tester.tap(find.text('الأدوات').last);
-    await tester.pump(const Duration(milliseconds: 600));
-    await tester.pump(const Duration(milliseconds: 600));
+    await _settle(tester);
     await expectLater(find.byType(Shell), matchesGoldenFile('goldens/tools_ar.png'));
+  });
+
+  testWidgets('category list in Arabic', (tester) async {
+    _tolerateOverflow();
+    final store = await _store('ar');
+    await _pump(tester, Shell(store: store));
+    await tester.tap(find.text('PDF').first);
+    await _settle(tester);
+    await expectLater(find.byType(Shell), matchesGoldenFile('goldens/category_ar.png'));
+  });
+
+  testWidgets('tool screen in Arabic', (tester) async {
+    _tolerateOverflow();
+    final store = await _store('ar');
+    await _pump(tester, Shell(store: store));
+    await tester.tap(find.text('الأدوات').last);
+    await _settle(tester);
+    await tester.tap(find.textContaining('Merge PDF').first);
+    await _settle(tester);
+    await expectLater(find.byType(Shell), matchesGoldenFile('goldens/tool_ar.png'));
   });
 
   testWidgets('settings in Arabic', (tester) async {
@@ -101,8 +127,7 @@ void main() {
     final store = await _store('ar');
     await _pump(tester, Shell(store: store));
     await tester.tap(find.text('الإعدادات').last);
-    await tester.pump(const Duration(milliseconds: 600));
-    await tester.pump(const Duration(milliseconds: 600));
+    await _settle(tester);
     await expectLater(find.byType(Shell), matchesGoldenFile('goldens/settings_ar.png'));
   });
 }
