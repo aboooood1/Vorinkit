@@ -39,7 +39,7 @@ EG = {
     'getStarted': 'يلا نبدأ',
     'newTask': 'مهمة جديدة',
     'recent': 'الأخيرة',
-    'toolsOffline': '433 أداة · اتنين محتاجين تنزيل حزمة AI',
+    'toolsOffline': '433 أداة، واتنين محتاجين تنزيل حزمة AI',
     'headlineA': 'كل أداة.\\n',
     'headlineB': 'على موبايلك.',
     'clearSearch': 'امسح البحث',
