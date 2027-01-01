@@ -117,7 +117,10 @@ void main() {
     await _pump(tester, Shell(store: store));
     await tester.tap(find.text('الأدوات').last);
     await _settle(tester);
-    await tester.tap(find.textContaining('Merge PDF').first);
+    final row = find.byType(ToolRow).first;
+    await tester.ensureVisible(row);
+    await _settle(tester);
+    await tester.tap(row);
     await _settle(tester);
     await expectLater(find.byType(Shell), matchesGoldenFile('goldens/tool_ar.png'));
   });
