@@ -127,7 +127,7 @@ class SpecialScreen extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          descOf(tool, lang: widget.store.language),
+                          descOf(tool, lang: store.language),
                           softWrap: true,
                           maxLines: 3,
                           overflow: TextOverflow.ellipsis,
