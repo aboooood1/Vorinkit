@@ -12,8 +12,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Run the localisation pass
+      - name: Chrome and tool names in Egyptian Arabic
         run: python3 tools/eg_localize.py
+
+      - name: Tool screens and descriptions in Egyptian Arabic
+        run: python3 tools/eg_tool_screen.py
 
       - name: Strip Google Mobile Ads
         run: python3 tools/strip_ads.py
@@ -26,6 +29,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "Nothing to change"
           else
-            git commit -m "Egyptian Arabic chrome, tool names with English underneath, Arabic default"
+            git commit -m "Egyptian Arabic chrome, tool screens and descriptions; ads removed"
             git push
           fi
