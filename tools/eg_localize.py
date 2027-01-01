@@ -256,8 +256,12 @@ def patch_layout():
         return
     s = s.replace(HEADER_OLD, HEADER_NEW, 1)
     s = s.replace(HEADER_END_OLD, HEADER_END_NEW, 1)
+    # The Spacer would halve the width the Expanded title column gets, which
+    # wrapped "Vorinkit" onto two lines. Expanded already pushes the pill right.
+    s = s.replace('              ),\n              ),\n              const Spacer(),\n',
+                  '              ),\n              ),\n', 1)
     p.write_text(s, encoding='utf-8')
-    print('home.dart: header Column wrapped in Expanded')
+    print('home.dart: header Column wrapped in Expanded, Spacer removed')
 
 
 if __name__ == '__main__':
