@@ -1,0 +1,28 @@
+name: Apply Egyptian localisation
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run the localisation pass
+        run: python3 tools/eg_localize.py
+
+      - name: Commit and push if anything changed
+        run: |
+          git config user.name "aboooood1"
+          git config user.email "aboooood1@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Nothing to change"
+          else
+            git commit -m "Egyptian Arabic chrome, tool names with English underneath, Arabic default"
+            git push
+          fi
