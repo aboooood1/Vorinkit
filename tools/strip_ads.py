@@ -82,6 +82,8 @@ print('lib/main.dart _initAds removed' if s2 != s else 'lib/main.dart unchanged'
 home = ROOT / 'lib/ui/home.dart'
 s = home.read_text(encoding='utf-8')
 s = s.replace("import 'package:google_mobile_ads/google_mobile_ads.dart';\n", '')
+s = s.replace("import 'ad_banner.dart';\n", '')
+s = s.replace("import 'ad_banner.dart';\n", '')
 s = s.replace('final showAd = tools.length > 10;', 'const showAd = false;')
 s = s.replace('        const AdBanner(),\n', '')
 s = s.replace('        if (showAd && i == 10) return const AdBanner();\n', '')
